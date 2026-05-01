@@ -1,0 +1,23 @@
+{
+  "name": "cte-pulse",
+  "version": "1.0.0",
+  "description": "Creator Trend Engine — X tweet trend scores + one-click compose. Chrome extension companion to creatortrendengine.com.",
+  "private": true,
+  "type": "module",
+  "homepage": "https://creatortrendengine.com/extension",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/williamjiamin/cte-pulse"
+  },
+  "author": "RippaX Labs, LLC",
+  "license": "MIT",
+  "scripts": {
+    "build:zip": "node scripts/build-zip.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "playwright": "^1.59.1",
+    "vitest": "^1.6.0"
+  }
+}

@@ -1,0 +1,303 @@
+{
+  "extName": {
+    "message": "CTE Pulse",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Real-time trend score on X tweets · part of Creator Trend Engine",
+    "description": "Extension description"
+  },
+  "popupSubtitle": {
+    "message": "Trend score + Compose to Creator Trend Engine"
+  },
+  "tierNormal": {
+    "message": "Normal"
+  },
+  "tierTrending": {
+    "message": "Trending"
+  },
+  "tierViral": {
+    "message": "Viral"
+  },
+  "hoverHint": {
+    "message": "Hover badges to see views, likes, RT, replies, bookmarks and trend score."
+  },
+  "thresholdTrending": {
+    "message": "🚀 Trending threshold"
+  },
+  "thresholdViral": {
+    "message": "🔥 Viral threshold"
+  },
+  "btnSave": {
+    "message": "Save"
+  },
+  "btnReset": {
+    "message": "Reset"
+  },
+  "btnAdd": {
+    "message": "Add"
+  },
+  "btnDelete": {
+    "message": "Delete"
+  },
+  "flashSaved": {
+    "message": "Saved ✓"
+  },
+  "flashReset": {
+    "message": "Reset ✓"
+  },
+  "featureCopyMdTitle": {
+    "message": "📋 Copy tweet as Markdown"
+  },
+  "featureCopyMdDesc": {
+    "message": "Adds a \"Copy as Markdown\" entry at the bottom of X's native share menu. Copies the tweet text, author, link and date in Markdown format."
+  },
+  "featureLeaderboardTitle": {
+    "message": "📊 Velocity leaderboard"
+  },
+  "featureLeaderboardDesc": {
+    "message": "Draggable floating panel showing the fastest-growing tweets visible on the current page. Click a row to scroll to the tweet."
+  },
+  "featureLeaderboardShowTop": {
+    "message": "Show top"
+  },
+  "featureLeaderboardTweets": {
+    "message": "tweets"
+  },
+  "featureLeaderboardColsHint": {
+    "message": "Drag to reorder · check to show"
+  },
+  "popupColRank": {
+    "message": "Rank"
+  },
+  "popupColIcon": {
+    "message": "Tier icon"
+  },
+  "popupColHandle": {
+    "message": "Username"
+  },
+  "popupColPreview": {
+    "message": "Tweet preview"
+  },
+  "popupColViews": {
+    "message": "Views"
+  },
+  "popupColVelocity": {
+    "message": "Velocity"
+  },
+  "contentViews": {
+    "message": "Views"
+  },
+  "contentLikes": {
+    "message": "Likes"
+  },
+  "contentRetweets": {
+    "message": "Retweets"
+  },
+  "contentReplies": {
+    "message": "Replies"
+  },
+  "contentBookmarks": {
+    "message": "Bookmarks"
+  },
+  "contentVelocity": {
+    "message": "Velocity"
+  },
+  "contentViralScore": {
+    "message": "Viral Score"
+  },
+  "contentPosted": {
+    "message": "Posted"
+  },
+  "contentLeaderboardTitle": {
+    "message": "Hot on this page"
+  },
+  "contentLeaderboardDragToMove": {
+    "message": "Drag to move"
+  },
+  "contentLeaderboardBackToPrevious": {
+    "message": "Return to previous scroll position"
+  },
+  "contentLeaderboardTotalViews": {
+    "message": "Total views"
+  },
+  "contentCopyMdLabel": {
+    "message": "Copy as Markdown"
+  },
+  "contentCopyMdDone": {
+    "message": "Copied!"
+  },
+  "contentCopyMdAttribution": {
+    "message": "via CTE Pulse"
+  },
+  "contentCopyMdNoTweetFound": {
+    "message": "No tweet found"
+  },
+  "contentCopyMdCopyFailed": {
+    "message": "Copy failed"
+  },
+  "contentFallbackTweetLabel": {
+    "message": "tweet"
+  },
+  "flashColumnsSaved": {
+    "message": "Columns saved ✓"
+  },
+  "flashLeaderboardOn": {
+    "message": "Leaderboard ON ✓"
+  },
+  "flashLeaderboardOff": {
+    "message": "Leaderboard OFF"
+  },
+  "flashCopyMdOn": {
+    "message": "Copy-as-Markdown ON ✓"
+  },
+  "flashCopyMdOff": {
+    "message": "Copy-as-Markdown OFF"
+  },
+  "flashShowingTop": {
+    "message": "Showing top $COUNT$ ✓",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentStarChartMenuLabel": {
+    "message": "Thank-You Star Chart"
+  },
+  "contentStarChartAttribution": {
+    "message": "via CTE Pulse"
+  },
+  "contentStarChartTitle": {
+    "message": "Thank-You Star Chart"
+  },
+  "contentStarChartLoading": {
+    "message": "Loading supporters..."
+  },
+  "contentStarChartProgress": {
+    "message": "{{COUNT}} supporters loaded"
+  },
+  "contentStarChartRateLimited": {
+    "message": "Hit rate limit, waiting {{SECONDS}}s..."
+  },
+  "contentStarChartDone": {
+    "message": "Done — {{COUNT}} supporters"
+  },
+  "contentStarChartDoneTruncated": {
+    "message": "Done — {{COUNT}} supporters (capped, more available)"
+  },
+  "contentStarChartError": {
+    "message": "Could not load supporters: {{REASON}}"
+  },
+  "contentStarChartNoTweetFound": {
+    "message": "Could not identify the tweet"
+  },
+  "contentStarChartModuleNotLoaded": {
+    "message": "Star chart not available — please reload the page"
+  },
+  "contentStarChartLegendRT": {
+    "message": "Retweet"
+  },
+  "contentStarChartLegendQuote": {
+    "message": "Quote"
+  },
+  "contentStarChartLegendBoth": {
+    "message": "Both"
+  },
+  "contentStarChartClose": {
+    "message": "Close"
+  },
+  "contentStarChartStatRetweets": {
+    "message": "Retweets"
+  },
+  "contentStarChartStatQuotes": {
+    "message": "Quotes"
+  },
+  "contentStarChartStatSupporters": {
+    "message": "Supporters"
+  },
+  "contentStarChartStatSpan": {
+    "message": "Quote span"
+  },
+  "contentStarChartSearchPlaceholder": {
+    "message": "Search name or handle..."
+  },
+  "contentStarChartRiverTitle": {
+    "message": "Quote River"
+  },
+  "contentStarChartRiverEmpty": {
+    "message": "No quotes yet"
+  },
+  "contentStarChartEmpty": {
+    "message": "No supporters found for this tweet"
+  },
+  "contentStarChartReset": {
+    "message": "Reset view"
+  },
+  "popupStarChartLabel": {
+    "message": "Thank-You Star Chart"
+  },
+  "popupStarChartHint": {
+    "message": "Adds a star-chart option to the share menu of any tweet."
+  },
+  "flashStarChartOn": {
+    "message": "Star chart enabled"
+  },
+  "flashStarChartOff": {
+    "message": "Star chart disabled"
+  },
+  "contentStarChartTitleLabel": {
+    "message": "VELOCITY MONITOR"
+  },
+  "contentStarChartHeroEyebrow": {
+    "message": "THANK YOU FOR CARRYING THIS POST FURTHER"
+  },
+  "contentStarChartHeroTitle": {
+    "message": "Every light is a hand passing the post along."
+  },
+  "contentStarChartStatsSectionTitle": {
+    "message": "Overview"
+  },
+  "contentStarChartPeopleSectionTitle": {
+    "message": "Supporters"
+  },
+  "contentStarChartFilterAll": {
+    "message": "All"
+  },
+  "contentStarChartFilterRetweet": {
+    "message": "Retweet"
+  },
+  "contentStarChartFilterQuote": {
+    "message": "Quote"
+  },
+  "contentStarChartFilterBoth": {
+    "message": "Both"
+  },
+  "contentStarChartRiverPrev": {
+    "message": "Previous quote"
+  },
+  "contentStarChartRiverNext": {
+    "message": "Next quote"
+  },
+  "popupGrokPromptTitle": {
+    "message": "Grok comment prompt"
+  },
+  "popupGrokPromptHint": {
+    "message": "Use [推文内容] where the source tweet should be inserted. Click AI Generate in a reply box, choose a template, then pick one generated option to fill the reply."
+  },
+  "popupGrokTempChatLabel": {
+    "message": "Use temporary chat (don't pollute Grok history)"
+  },
+  "flashGrokTempChatOn": {
+    "message": "Temporary chat enabled ✓"
+  },
+  "flashGrokTempChatOff": {
+    "message": "Temporary chat disabled"
+  },
+  "flashGrokPromptSaved": {
+    "message": "Grok prompt saved ✓"
+  },
+  "flashGrokPromptReset": {
+    "message": "Grok prompt reset ✓"
+  }
+}

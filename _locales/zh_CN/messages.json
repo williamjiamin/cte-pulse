@@ -1,0 +1,301 @@
+{
+  "extName": {
+    "message": "CTE Pulse"
+  },
+  "extDescription": {
+    "message": "在 X 推文上实时显示热度评分 · Creator Trend Engine 出品"
+  },
+  "popupSubtitle": {
+    "message": "热度评分 + 一键发往 Creator Trend Engine"
+  },
+  "tierNormal": {
+    "message": "正常"
+  },
+  "tierTrending": {
+    "message": "蹿升"
+  },
+  "tierViral": {
+    "message": "爆款"
+  },
+  "hoverHint": {
+    "message": "悬停徽章查看浏览量、点赞、转发、回复、收藏与爆帖指数。"
+  },
+  "thresholdTrending": {
+    "message": "🚀 蹿升阈值"
+  },
+  "thresholdViral": {
+    "message": "🔥 爆款阈值"
+  },
+  "btnSave": {
+    "message": "保存"
+  },
+  "btnReset": {
+    "message": "重置"
+  },
+  "btnAdd": {
+    "message": "新增"
+  },
+  "btnDelete": {
+    "message": "删除"
+  },
+  "flashSaved": {
+    "message": "已保存 ✓"
+  },
+  "flashReset": {
+    "message": "已重置 ✓"
+  },
+  "featureCopyMdTitle": {
+    "message": "📋 复制推文为 Markdown"
+  },
+  "featureCopyMdDesc": {
+    "message": "在 X 原生分享菜单底部添加“复制为 Markdown”入口，并将推文正文、作者、链接和时间复制为 Markdown 格式。"
+  },
+  "featureLeaderboardTitle": {
+    "message": "📊 流速榜"
+  },
+  "featureLeaderboardDesc": {
+    "message": "可拖拽的浮动面板，显示当前页面里增长最快的推文。点击某一行可滚动到对应推文。"
+  },
+  "featureLeaderboardShowTop": {
+    "message": "显示前"
+  },
+  "featureLeaderboardTweets": {
+    "message": "条推文"
+  },
+  "featureLeaderboardColsHint": {
+    "message": "拖动调整顺序 · 勾选控制显示"
+  },
+  "popupColRank": {
+    "message": "排名"
+  },
+  "popupColIcon": {
+    "message": "等级图标"
+  },
+  "popupColHandle": {
+    "message": "用户名"
+  },
+  "popupColPreview": {
+    "message": "推文预览"
+  },
+  "popupColViews": {
+    "message": "浏览量"
+  },
+  "popupColVelocity": {
+    "message": "流速"
+  },
+  "contentViews": {
+    "message": "浏览量"
+  },
+  "contentLikes": {
+    "message": "点赞"
+  },
+  "contentRetweets": {
+    "message": "转发"
+  },
+  "contentReplies": {
+    "message": "回复"
+  },
+  "contentBookmarks": {
+    "message": "收藏"
+  },
+  "contentVelocity": {
+    "message": "流速"
+  },
+  "contentViralScore": {
+    "message": "爆帖指数"
+  },
+  "contentPosted": {
+    "message": "发布时间"
+  },
+  "contentLeaderboardTitle": {
+    "message": "本页热点"
+  },
+  "contentLeaderboardDragToMove": {
+    "message": "拖动以移动"
+  },
+  "contentLeaderboardBackToPrevious": {
+    "message": "返回之前的滚动位置"
+  },
+  "contentLeaderboardTotalViews": {
+    "message": "总浏览量"
+  },
+  "contentCopyMdLabel": {
+    "message": "复制为 Markdown"
+  },
+  "contentCopyMdDone": {
+    "message": "已复制！"
+  },
+  "contentCopyMdAttribution": {
+    "message": "由 CTE Pulse 提供"
+  },
+  "contentCopyMdNoTweetFound": {
+    "message": "未找到推文"
+  },
+  "contentCopyMdCopyFailed": {
+    "message": "复制失败"
+  },
+  "contentFallbackTweetLabel": {
+    "message": "推文"
+  },
+  "flashColumnsSaved": {
+    "message": "列设置已保存 ✓"
+  },
+  "flashLeaderboardOn": {
+    "message": "流速榜已开启 ✓"
+  },
+  "flashLeaderboardOff": {
+    "message": "流速榜已关闭"
+  },
+  "flashCopyMdOn": {
+    "message": "Markdown 复制已开启 ✓"
+  },
+  "flashCopyMdOff": {
+    "message": "Markdown 复制已关闭"
+  },
+  "flashShowingTop": {
+    "message": "当前显示前 $COUNT$ 条 ✓",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "contentStarChartMenuLabel": {
+    "message": "感谢星图"
+  },
+  "contentStarChartAttribution": {
+    "message": "由 CTE Pulse 提供"
+  },
+  "contentStarChartTitle": {
+    "message": "感谢星图"
+  },
+  "contentStarChartLoading": {
+    "message": "正在加载支持者..."
+  },
+  "contentStarChartProgress": {
+    "message": "已加载 {{COUNT}} 位支持者"
+  },
+  "contentStarChartRateLimited": {
+    "message": "触发限频，等待 {{SECONDS}} 秒..."
+  },
+  "contentStarChartDone": {
+    "message": "完成 — 共 {{COUNT}} 位支持者"
+  },
+  "contentStarChartDoneTruncated": {
+    "message": "已达上限 — 已加载 {{COUNT}} 位（仍有更多未加载）"
+  },
+  "contentStarChartError": {
+    "message": "加载失败：{{REASON}}"
+  },
+  "contentStarChartNoTweetFound": {
+    "message": "无法识别这条推文"
+  },
+  "contentStarChartModuleNotLoaded": {
+    "message": "星图组件未加载 — 请刷新页面后重试"
+  },
+  "contentStarChartLegendRT": {
+    "message": "转推"
+  },
+  "contentStarChartLegendQuote": {
+    "message": "引用"
+  },
+  "contentStarChartLegendBoth": {
+    "message": "两者皆有"
+  },
+  "contentStarChartClose": {
+    "message": "关闭"
+  },
+  "contentStarChartStatRetweets": {
+    "message": "转推"
+  },
+  "contentStarChartStatQuotes": {
+    "message": "引用"
+  },
+  "contentStarChartStatSupporters": {
+    "message": "支持者"
+  },
+  "contentStarChartStatSpan": {
+    "message": "引用时间跨度"
+  },
+  "contentStarChartSearchPlaceholder": {
+    "message": "搜索昵称或用户名..."
+  },
+  "contentStarChartRiverTitle": {
+    "message": "引用之河"
+  },
+  "contentStarChartRiverEmpty": {
+    "message": "暂无引用推文"
+  },
+  "contentStarChartEmpty": {
+    "message": "这条推文暂时没有转推或引用"
+  },
+  "contentStarChartReset": {
+    "message": "重置视角"
+  },
+  "popupStarChartLabel": {
+    "message": "感谢星图"
+  },
+  "popupStarChartHint": {
+    "message": "在每条推文的分享菜单中添加生成星图的入口。"
+  },
+  "flashStarChartOn": {
+    "message": "已开启星图功能"
+  },
+  "flashStarChartOff": {
+    "message": "已关闭星图功能"
+  },
+  "contentStarChartTitleLabel": {
+    "message": "速度监测"
+  },
+  "contentStarChartHeroEyebrow": {
+    "message": "谢谢每一个让这条推文继续走下去的人"
+  },
+  "contentStarChartHeroTitle": {
+    "message": "每一束光，都是一只把它传出去的手。"
+  },
+  "contentStarChartStatsSectionTitle": {
+    "message": "概览"
+  },
+  "contentStarChartPeopleSectionTitle": {
+    "message": "支持者"
+  },
+  "contentStarChartFilterAll": {
+    "message": "全部"
+  },
+  "contentStarChartFilterRetweet": {
+    "message": "转推"
+  },
+  "contentStarChartFilterQuote": {
+    "message": "引用"
+  },
+  "contentStarChartFilterBoth": {
+    "message": "两者"
+  },
+  "contentStarChartRiverPrev": {
+    "message": "上一条引用"
+  },
+  "contentStarChartRiverNext": {
+    "message": "下一条引用"
+  },
+  "popupGrokPromptTitle": {
+    "message": "Grok 评论提示词"
+  },
+  "popupGrokPromptHint": {
+    "message": "用 [推文内容] 表示原推文插入位置。点击回复框里的 AI 生成后选择模板，生成完成后再从 Options 中选择一条填入。"
+  },
+  "popupGrokTempChatLabel": {
+    "message": "使用临时对话（不污染 Grok 历史记录）"
+  },
+  "flashGrokTempChatOn": {
+    "message": "已开启临时对话 ✓"
+  },
+  "flashGrokTempChatOff": {
+    "message": "已关闭临时对话"
+  },
+  "flashGrokPromptSaved": {
+    "message": "Grok 提示词已保存 ✓"
+  },
+  "flashGrokPromptReset": {
+    "message": "Grok 提示词已重置 ✓"
+  }
+}

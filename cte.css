@@ -1,0 +1,54 @@
+/* CTE Pulse — Creator Trend Engine integration overlay.
+   Sits on top of the upstream styles.css. Inline color tokens (no CSS
+   variables) so this works inside x.com's strict CSP. */
+
+.cte-pulse-compose-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  color: #fff !important;
+  background: linear-gradient(135deg, #d946ef 0%, #fb923c 100%);
+  border-radius: 9999px;
+  cursor: pointer;
+  border: none;
+  transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+  user-select: none;
+}
+
+.cte-pulse-compose-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(217, 70, 239, 0.35);
+  opacity: 1;
+}
+
+.cte-pulse-compose-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(217, 70, 239, 0.4);
+}
+
+.cte-pulse-compose-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+}
+
+.cte-pulse-compose-label {
+  letter-spacing: 0.04em;
+}
+
+/* Dark-mode tweak — X's "dim" theme has slightly different tweet bg.
+   Keep our gradient identical so the brand stays consistent. */
+@media (prefers-color-scheme: dark) {
+  .cte-pulse-compose-btn:hover {
+    box-shadow: 0 4px 14px rgba(251, 146, 60, 0.45);
+  }
+}
