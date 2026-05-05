@@ -12,7 +12,9 @@ Real-time **trend score** badges on every X (Twitter) tweet you scroll past, plu
 - "Copy as Markdown" added to X's native share menu
 - "Repost graph" — animated particle viz of who reposted/quoted any thread
 - AI comment candidates via X's built-in Grok (no API key, no third-party login)
-- **NEW: "CTE" pill on every tweet → opens [creatortrendengine.com/compose](https://creatortrendengine.com/compose) with the tweet pre-filled, ready to translate and thread**
+- **"CTE" pill on every tweet → opens [creatortrendengine.com/compose](https://creatortrendengine.com/compose) with the tweet pre-filled, ready to translate and thread**
+- **NEW in 1.1: Thread publisher — click "Publish to X via extension →" inside CTE's composer; the overlay walks you through your X session post-by-post (no $200/mo X API)**
+- **NEW in 1.1: Plan-aware popup — pulls your CTE plan via your existing cookie, links straight to billing portal**
 
 ## Why install
 

@@ -10,6 +10,27 @@
   "popupSubtitle": {
     "message": "Trend score + Compose to Creator Trend Engine"
   },
+  "popupAccountLabel": {
+    "message": "Account"
+  },
+  "popupPlanLabel": {
+    "message": "Plan"
+  },
+  "popupManage": {
+    "message": "Manage"
+  },
+  "popupUpgrade": {
+    "message": "Upgrade"
+  },
+  "popupBilling": {
+    "message": "Billing"
+  },
+  "popupSignIn": {
+    "message": "Sign in to Creator Trend Engine →"
+  },
+  "popupSignInHint": {
+    "message": "Sign in to publish drafts to X via this extension and sync your plan."
+  },
   "tierNormal": {
     "message": "Normal"
   },

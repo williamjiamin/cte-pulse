@@ -450,3 +450,45 @@ resetBtn.addEventListener('click', () => {
   chrome.storage.sync.set(DEFAULT_THRESHOLDS, () => flash(tr('flashReset')));
 });
 
+// ---- CTE account block: fetches session + plan from creatortrendengine.com ----
+// Uses fetch with `credentials: 'include'` so the user's existing CTE cookie
+// is sent. Required for this to work: host_permissions for the CTE origin
+// (set in manifest.json). We never store the cookie ourselves.
+(function bootCteAccount() {
+  const SITE = 'https://creatortrendengine.com';
+  const root = document.getElementById('cte-account');
+  const inEl = document.getElementById('cte-account-signedin');
+  const outEl = document.getElementById('cte-account-signedout');
+  const handleEl = document.getElementById('cte-account-handle');
+  const planEl = document.getElementById('cte-account-plan');
+  const upgradeEl = document.getElementById('cte-account-upgrade');
+  if (!root) return;
+  root.style.display = 'block';
+  outEl.style.display = 'block';
+
+  fetch(`${SITE}/api/auth/session`, { credentials: 'include' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const user = data?.user;
+      if (!user) return;
+      // Pull plan from /api/usage which already exposes the user_profile row.
+      return fetch(`${SITE}/api/usage`, { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : { plan: 'free' }))
+        .then((u) => ({ user, plan: u?.plan || 'free' }));
+    })
+    .then((info) => {
+      if (!info?.user) return;
+      outEl.style.display = 'none';
+      inEl.style.display = 'block';
+      handleEl.textContent = info.user.email || info.user.name || 'signed in';
+      planEl.textContent = info.plan;
+      // If already paid, swap Upgrade for Portal.
+      if (info.plan === 'pro' || info.plan === 'studio') {
+        upgradeEl.textContent = chrome.i18n.getMessage('popupBilling') || 'Billing';
+        upgradeEl.href = `${SITE}/account#plan`;
+      }
+    })
+    .catch(() => {
+      // Network blocked or user offline — leave the signed-out hint visible.
+    });
+})();

@@ -289,8 +289,31 @@
 </head>
 <body>
   <div class="popup">
-    <h1 data-i18n="extName">X Viral Monitor</h1>
-    <p class="subtitle" data-i18n="popupSubtitle">Real-time impression velocity on X tweets</p>
+    <h1 data-i18n="extName">CTE Pulse</h1>
+    <p class="subtitle" data-i18n="popupSubtitle">Trend score + Compose to Creator Trend Engine</p>
+
+    <div id="cte-account" class="info-box" style="display:none;">
+      <div id="cte-account-signedin" style="display:none;">
+        <div class="tier">
+          <span class="icon">👤</span>
+          <span class="label" data-i18n="popupAccountLabel">Account</span>
+          <span class="range" id="cte-account-handle">—</span>
+        </div>
+        <div class="tier">
+          <span class="icon">⭐</span>
+          <span class="label" data-i18n="popupPlanLabel">Plan</span>
+          <span class="range" id="cte-account-plan">free</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <a id="cte-account-manage" href="https://creatortrendengine.com/account" target="_blank" rel="noopener" style="flex:1; text-align:center; padding:6px; border:1px solid var(--line); border-radius:8px; text-decoration:none; color:var(--text); font-size:11px;" data-i18n="popupManage">Manage</a>
+          <a id="cte-account-upgrade" href="https://creatortrendengine.com/pricing" target="_blank" rel="noopener" style="flex:1; text-align:center; padding:6px; border:0; border-radius:8px; background:linear-gradient(135deg,#d946ef,#fb923c); color:#fff; text-decoration:none; font-size:11px; font-weight:600;" data-i18n="popupUpgrade">Upgrade</a>
+        </div>
+      </div>
+      <div id="cte-account-signedout" style="display:none;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:6px;" data-i18n="popupSignInHint">Sign in to publish drafts to X via this extension and sync your plan.</div>
+        <a href="https://creatortrendengine.com/sign-in" target="_blank" rel="noopener" style="display:block; text-align:center; padding:8px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:12px; font-weight:600;" data-i18n="popupSignIn">Sign in to Creator Trend Engine →</a>
+      </div>
+    </div>
 
     <div class="info-box">
       <div class="tier"><span class="icon">🌱</span><span class="label" data-i18n="tierNormal">Normal</span><span class="range" id="range-green">< 1,000/h</span></div>

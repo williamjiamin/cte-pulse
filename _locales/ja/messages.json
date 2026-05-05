@@ -8,6 +8,13 @@
   "popupSubtitle": {
     "message": "トレンドスコア + Creator Trend Engine へワンクリック投稿"
   },
+  "popupAccountLabel": { "message": "アカウント" },
+  "popupPlanLabel": { "message": "プラン" },
+  "popupManage": { "message": "管理" },
+  "popupUpgrade": { "message": "アップグレード" },
+  "popupBilling": { "message": "請求情報" },
+  "popupSignIn": { "message": "Creator Trend Engine にサインイン →" },
+  "popupSignInHint": { "message": "サインインするとこの拡張から X に投稿でき、プランも同期されます。" },
   "tierNormal": {
     "message": "通常"
   },

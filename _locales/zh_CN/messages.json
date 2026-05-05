@@ -8,6 +8,13 @@
   "popupSubtitle": {
     "message": "热度评分 + 一键发往 Creator Trend Engine"
   },
+  "popupAccountLabel": { "message": "账号" },
+  "popupPlanLabel": { "message": "套餐" },
+  "popupManage": { "message": "管理" },
+  "popupUpgrade": { "message": "升级" },
+  "popupBilling": { "message": "账单" },
+  "popupSignIn": { "message": "登录 Creator Trend Engine →" },
+  "popupSignInHint": { "message": "登录后可通过此扩展将草稿发布到 X 并同步你的套餐。" },
   "tierNormal": {
     "message": "正常"
   },
