@@ -492,3 +492,61 @@ resetBtn.addEventListener('click', () => {
       // Network blocked or user offline — leave the signed-out hint visible.
     });
 })();
+
+// ── Daily hook + top trends (public endpoints, no auth) ─────────────────────
+// Fails silently: any error just leaves the section hidden.
+(function initDaily() {
+  const SITE = 'https://creatortrendengine.com';
+  const root = document.getElementById('cte-daily');
+  const hookWrap = document.getElementById('cte-daily-hook-wrap');
+  const hookEl = document.getElementById('cte-daily-hook');
+  const hookCopyBtn = document.getElementById('cte-daily-hook-copy');
+  const trendsWrap = document.getElementById('cte-daily-trends-wrap');
+  const trendsList = document.getElementById('cte-daily-trends');
+  if (!root) return;
+
+  fetch(`${SITE}/api/mobile/hooks/daily`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const hook = data?.hook;
+      if (!hook?.template) return;
+      hookEl.textContent = hook.template;
+      hookCopyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(hook.template).then(() => {
+          hookCopyBtn.textContent = tr('popupCopied') === 'popupCopied' ? 'Copied ✓' : tr('popupCopied');
+          setTimeout(() => {
+            hookCopyBtn.textContent = tr('popupCopyHook') === 'popupCopyHook' ? 'Copy hook' : tr('popupCopyHook');
+          }, 1500);
+        });
+      });
+      hookWrap.style.display = 'block';
+      root.style.display = 'block';
+    })
+    .catch(() => {});
+
+  fetch(`${SITE}/api/mobile/trends`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const cards = Array.isArray(data?.cards) ? data.cards.slice(0, 3) : [];
+      if (cards.length === 0) return;
+      for (const card of cards) {
+        const li = document.createElement('li');
+        if (card.url) {
+          const a = document.createElement('a');
+          a.href = card.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = card.title;
+          a.style.cssText = 'color:var(--accent-strong); text-decoration:none; font-size:11px; line-height:1.4; display:block;';
+          li.appendChild(a);
+        } else {
+          li.textContent = card.title;
+          li.style.cssText = 'color:var(--text); font-size:11px; line-height:1.4;';
+        }
+        trendsList.appendChild(li);
+      }
+      trendsWrap.style.display = 'block';
+      root.style.display = 'block';
+    })
+    .catch(() => {});
+})();
