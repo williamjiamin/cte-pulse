@@ -13,6 +13,7 @@
 
   const CTE_BASE = "https://creatortrendengine.com";
   const COMPOSE_PATH = "/compose";
+  const DRAFTS_PATH = "/api/v1/drafts";
   const BUTTON_SELECTOR = '[role="group"][id^="id__"]';
   const PROCESSED_ATTR = "data-cte-pulse-processed";
 
@@ -75,6 +76,54 @@
     return a;
   }
 
+  function makeDraftButton(article) {
+    const btn = document.createElement("button");
+    btn.className = "cte-pulse-compose-btn";
+    btn.type = "button";
+    btn.title = "Save this tweet as a CTE draft";
+    btn.setAttribute("aria-label", "Save as CTE draft");
+    btn.innerHTML = `
+      <span class="cte-pulse-compose-dot" aria-hidden="true" style="background:#22c55e;"></span>
+      <span class="cte-pulse-compose-label">Draft</span>
+    `;
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        const items = await chrome.storage.local.get({ cteApiToken: "" });
+        const token = (items.cteApiToken || "").trim();
+        if (!token) {
+          btn.querySelector(".cte-pulse-compose-label").textContent = "No token";
+          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 1500);
+          return;
+        }
+        const text = findTweetText(article);
+        const handle = findHandle(article);
+        if (!text) return;
+        const title = truncate(`${handle ? handle + ": " : ""}${text}`, 120);
+        const res = await fetch(`${CTE_BASE}${DRAFTS_PATH}`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ title, posts: [{ text: truncate(text, 500) }] }),
+        });
+        if (res.ok) {
+          btn.querySelector(".cte-pulse-compose-label").textContent = "Saved ✓";
+          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
+        } else {
+          btn.querySelector(".cte-pulse-compose-label").textContent = "Error";
+          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
+        }
+      } catch (_) {
+        btn.querySelector(".cte-pulse-compose-label").textContent = "Error";
+        setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
+      }
+    });
+    return btn;
+  }
+
   function attachToArticle(article) {
     if (!article || article.getAttribute(PROCESSED_ATTR) === "1") return;
 
@@ -87,6 +136,8 @@
     article.setAttribute(PROCESSED_ATTR, "1");
     const btn = makeButton(composeUrl);
     actionGroup.appendChild(btn);
+    const draftBtn = makeDraftButton(article);
+    actionGroup.appendChild(draftBtn);
   }
 
   function scan() {
