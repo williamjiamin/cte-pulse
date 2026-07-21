@@ -42,6 +42,11 @@
       "matches": ["https://x.com/notifications", "https://x.com/notifications/*"],
       "js": ["cte-engagement.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.linkedin.com/feed/*", "https://www.linkedin.com/feed"],
+      "js": ["cte-linkedin.js"],
+      "run_at": "document_idle"
     }
   ]
 }
