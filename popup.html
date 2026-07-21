@@ -341,6 +341,16 @@
       <div id="cte-engagement-empty" style="display:none; font-size:11px; color:var(--muted); margin-top:4px;" data-i18n="popupEngagementEmpty">No replies or quotes captured yet. Visit your notifications page on x.com.</div>
     </div>
 
+    <div id="cte-crm" class="info-box" style="display:none;">
+      <div class="tier"><span class="icon">📝</span><span class="label" data-i18n="popupCrmNotes">CRM notes</span></div>
+      <div id="cte-crm-list" style="display:flex; flex-direction:column; gap:4px; margin-top:4px;"></div>
+      <div style="display:flex; gap:4px; margin-top:6px;">
+        <input id="cte-crm-handle" type="text" placeholder="@handle" style="flex:1; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
+        <input id="cte-crm-note" type="text" placeholder="Note…" style="flex:2; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
+        <button type="button" id="cte-crm-save" style="flex:none; padding:5px 10px; font-size:11px; border-radius:6px; border:0; background:var(--accent); color:#fff; cursor:pointer;">Save</button>
+      </div>
+    </div>
+
     <div class="info-box">
       <div class="tier"><span class="icon">🌱</span><span class="label" data-i18n="tierNormal">Normal</span><span class="range" id="range-green">< 1,000/h</span></div>
       <div class="tier"><span class="icon">🚀</span><span class="label" data-i18n="tierTrending">Trending</span><span class="range" id="range-orange">1,000 ~ 10,000/h</span></div>
@@ -361,6 +371,12 @@
         <label class="field">
           <span data-i18n="thresholdViral">🔥 Viral threshold</span>
           <input id="viral" type="number" min="2" step="1" required>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field" style="flex:1;">
+          <span data-i18n="apiTokenLabel">🔑 CTE API token (optional)</span>
+          <input id="cte-api-token" type="password" placeholder="Paste from Devices & API page" autocomplete="off">
         </label>
       </div>
       <div class="actions">

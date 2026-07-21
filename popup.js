@@ -170,6 +170,9 @@ chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   copyMdToggle.checked = items.featureCopyAsMarkdown !== false;
   starChartToggle.checked = items.featureStarChart !== false;
   leaderboardCountInput.value = normalizeCount(items.leaderboardCount);
+  chrome.storage.local.get({ cteApiToken: '' }, (local) => {
+    if (apiTokenInput && local.cteApiToken) apiTokenInput.value = local.cteApiToken;
+  });
   grokTemplatesState = normalizeGrokTemplates(items.grokPromptTemplates, items.grokCommentPrompt);
   grokSelectedTemplateId = items.grokSelectedPromptId || grokTemplatesState[0]?.id || 'default';
   if (!grokTemplatesState.some((tpl) => tpl.id === grokSelectedTemplateId)) {
@@ -438,10 +441,14 @@ leaderboardCountInput.addEventListener('change', () => {
   chrome.storage.sync.set({ leaderboardCount: n }, () => flash(tr('flashShowingTop', [String(n)])));
 });
 
+const apiTokenInput = document.getElementById('cte-api-token');
+
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const v = normalize({ trending: trendingInput.value, viral: viralInput.value });
   fill(v);
+  const tokenVal = (apiTokenInput?.value || '').trim();
+  chrome.storage.local.set({ cteApiToken: tokenVal });
   chrome.storage.sync.set(v, () => flash(tr('flashSaved')));
 });
 
@@ -641,4 +648,119 @@ resetBtn.addEventListener('click', () => {
       root.style.display = 'block';
     })
     .catch(() => {});
+})();
+
+// ── CRM notes (syncs via bearer token if linked, local-only otherwise) ──────
+(function initCrm() {
+  const SITE = 'https://creatortrendengine.com';
+  const root = document.getElementById('cte-crm');
+  const listEl = document.getElementById('cte-crm-list');
+  const handleInput = document.getElementById('cte-crm-handle');
+  const noteInput = document.getElementById('cte-crm-note');
+  const saveBtn = document.getElementById('cte-crm-save');
+  if (!root || !listEl || !handleInput || !noteInput || !saveBtn) return;
+
+  let apiToken = '';
+  let notes = [];
+
+  function renderNotes() {
+    listEl.innerHTML = '';
+    for (const n of notes) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex; align-items:baseline; gap:4px; font-size:11px; line-height:1.4;';
+      const handle = document.createElement('strong');
+      handle.textContent = `@${n.handle}`;
+      handle.style.cssText = 'color:var(--accent-strong); flex-shrink:0;';
+      const note = document.createElement('span');
+      note.textContent = n.note;
+      note.style.cssText = 'color:var(--muted); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+      const del = document.createElement('button');
+      del.textContent = '×';
+      del.style.cssText = 'flex:none; border:0; background:none; color:var(--muted); cursor:pointer; font-size:12px; padding:0 2px;';
+      del.addEventListener('click', () => removeNote(n.handle));
+      row.appendChild(handle);
+      row.appendChild(note);
+      row.appendChild(del);
+      listEl.appendChild(row);
+    }
+  }
+
+  function loadLocal() {
+    try {
+      chrome.storage.local.get({ cteCrmNotes: [] }, (items) => {
+        notes = Array.isArray(items.cteCrmNotes) ? items.cteCrmNotes : [];
+        renderNotes();
+        root.style.display = 'block';
+      });
+    } catch (_) {
+      root.style.display = 'block';
+    }
+  }
+
+  function saveLocal() {
+    try { chrome.storage.local.set({ cteCrmNotes: notes }); } catch (_) {}
+  }
+
+  function loadFromServer() {
+    if (!apiToken) { loadLocal(); return; }
+    fetch(`${SITE}/api/mobile/crm`, { headers: { authorization: `Bearer ${apiToken}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.notes)) {
+          notes = data.notes.map((n) => ({ handle: n.handle, note: n.note }));
+          saveLocal();
+          renderNotes();
+          root.style.display = 'block';
+        } else {
+          loadLocal();
+        }
+      })
+      .catch(() => loadLocal());
+  }
+
+  function saveNote() {
+    const handle = handleInput.value.trim().replace(/^@/, '');
+    const note = noteInput.value.trim();
+    if (!handle || !note) return;
+    const existing = notes.findIndex((n) => n.handle === handle.toLowerCase());
+    if (existing >= 0) notes[existing] = { handle: handle.toLowerCase(), note };
+    else notes.unshift({ handle: handle.toLowerCase(), note });
+    notes = notes.slice(0, 100);
+    saveLocal();
+    renderNotes();
+    handleInput.value = '';
+    noteInput.value = '';
+    if (apiToken) {
+      fetch(`${SITE}/api/mobile/crm`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiToken}` },
+        body: JSON.stringify({ handle, note }),
+      }).catch(() => {});
+    }
+  }
+
+  function removeNote(handle) {
+    notes = notes.filter((n) => n.handle !== handle);
+    saveLocal();
+    renderNotes();
+    if (apiToken) {
+      fetch(`${SITE}/api/mobile/crm`, {
+        method: 'DELETE',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiToken}` },
+        body: JSON.stringify({ handle }),
+      }).catch(() => {});
+    }
+  }
+
+  saveBtn.addEventListener('click', saveNote);
+  noteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNote(); } });
+
+  try {
+    chrome.storage.local.get({ cteApiToken: '' }, (items) => {
+      apiToken = (items.cteApiToken || '').trim();
+      loadFromServer();
+    });
+  } catch (_) {
+    loadLocal();
+  }
 })();
