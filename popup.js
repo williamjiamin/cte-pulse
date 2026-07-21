@@ -501,13 +501,45 @@ resetBtn.addEventListener('click', () => {
   const list = document.getElementById('cte-engagement-list');
   const emptyEl = document.getElementById('cte-engagement-empty');
   const countEl = document.getElementById('cte-engagement-count');
+  const fansRoot = document.getElementById('cte-topfans');
+  const fansList = document.getElementById('cte-topfans-list');
   if (!root) return;
 
   const TYPE_ICON = { reply: '↩', quote: '🔁', mention: '@' };
 
+  function renderTopFans(events) {
+    if (!fansRoot || !fansList) return;
+    const counts = new Map();
+    for (const evt of events) {
+      const handle = (evt.actor || '').toLowerCase();
+      if (!handle || handle === 'unknown') continue;
+      counts.set(handle, (counts.get(handle) || 0) + 1);
+    }
+    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    if (ranked.length === 0) return;
+    for (const [handle, n] of ranked) {
+      const li = document.createElement('li');
+      li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; font-size:11px;';
+      const a = document.createElement('a');
+      a.href = `https://x.com/${handle}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = `@${handle}`;
+      a.style.cssText = 'color:var(--accent-strong); text-decoration:none; font-weight:600;';
+      const count = document.createElement('span');
+      count.textContent = `${n}×`;
+      count.style.cssText = 'color:var(--muted);';
+      li.appendChild(a);
+      li.appendChild(count);
+      fansList.appendChild(li);
+    }
+    fansRoot.style.display = 'block';
+  }
+
   try {
     chrome.storage.local.get({ cteEngagementEvents: [] }, (items) => {
       const events = Array.isArray(items.cteEngagementEvents) ? items.cteEngagementEvents : [];
+      renderTopFans(events);
       if (events.length === 0) {
         root.style.display = 'block';
         emptyEl.style.display = 'block';
