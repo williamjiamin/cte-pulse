@@ -493,6 +493,66 @@ resetBtn.addEventListener('click', () => {
     });
 })();
 
+// ── Engagement feed (local only, from cte-engagement.js) ────────────────────
+// Reads reply/quote/mention events captured on x.com/notifications from
+// chrome.storage.local. No network calls. Fails silently.
+(function initEngagement() {
+  const root = document.getElementById('cte-engagement');
+  const list = document.getElementById('cte-engagement-list');
+  const emptyEl = document.getElementById('cte-engagement-empty');
+  const countEl = document.getElementById('cte-engagement-count');
+  if (!root) return;
+
+  const TYPE_ICON = { reply: '↩', quote: '🔁', mention: '@' };
+
+  try {
+    chrome.storage.local.get({ cteEngagementEvents: [] }, (items) => {
+      const events = Array.isArray(items.cteEngagementEvents) ? items.cteEngagementEvents : [];
+      if (events.length === 0) {
+        root.style.display = 'block';
+        emptyEl.style.display = 'block';
+        return;
+      }
+      countEl.textContent = String(events.length);
+      const latest = events.slice(0, 10);
+      for (const evt of latest) {
+        const li = document.createElement('li');
+        li.style.cssText = 'display:flex; gap:6px; align-items:baseline; font-size:11px; line-height:1.4;';
+        const icon = document.createElement('span');
+        icon.textContent = TYPE_ICON[evt.type] || '•';
+        icon.style.cssText = 'flex-shrink:0;';
+        const body = document.createElement('span');
+        const label = evt.actorName || evt.actor || 'someone';
+        if (evt.url) {
+          const a = document.createElement('a');
+          a.href = evt.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = label;
+          a.style.cssText = 'color:var(--accent-strong); text-decoration:none; font-weight:600;';
+          body.appendChild(a);
+        } else {
+          const strong = document.createElement('strong');
+          strong.textContent = label;
+          body.appendChild(strong);
+        }
+        if (evt.snippet) {
+          const snip = document.createElement('span');
+          snip.textContent = ` — ${evt.snippet}`;
+          snip.style.color = 'var(--muted)';
+          body.appendChild(snip);
+        }
+        li.appendChild(icon);
+        li.appendChild(body);
+        list.appendChild(li);
+      }
+      root.style.display = 'block';
+    });
+  } catch (_) {
+    /* silent */
+  }
+})();
+
 // ── Daily hook + top trends (public endpoints, no auth) ─────────────────────
 // Fails silently: any error just leaves the section hidden.
 (function initDaily() {

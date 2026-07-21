@@ -37,6 +37,11 @@
       "js": ["cte-publish.js"],
       "css": ["cte-publish.css"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://x.com/notifications", "https://x.com/notifications/*"],
+      "js": ["cte-engagement.js"],
+      "run_at": "document_idle"
     }
   ]
 }
