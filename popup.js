@@ -171,8 +171,7 @@ chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   leaderboardToggle.checked = !!items.featureVelocityLeaderboard;
   copyMdToggle.checked = items.featureCopyAsMarkdown !== false;
   starChartToggle.checked = items.featureStarChart !== false;
-  inboxSyncToggle.checked = items.featureInboxSync === true;
-  if (inboxSyncToggle) inboxSyncToggle.checked = !!items.featureInboxSync;
+  inboxSyncToggle.checked = !!items.featureInboxSync;
   leaderboardCountInput.value = normalizeCount(items.leaderboardCount);
   chrome.storage.local.get({ cteApiToken: '' }, (local) => {
     if (apiTokenInput && local.cteApiToken) apiTokenInput.value = local.cteApiToken;
