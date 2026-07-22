@@ -1,9 +1,10 @@
-// Engagement feed (local only).
+// Engagement feed (local + optional server sync).
 //
 // Watches the x.com notifications page and records reply / quote / mention
 // events aimed at the signed-in account into chrome.storage.local. Capped at
-// 200 entries, FIFO. No network calls, no server sync — everything stays on
-// the device. Fails silently everywhere so it can never break the page.
+// 200 entries, FIFO. When "featureInboxSync" is enabled and a CTE API token
+// is stored, new events are also pushed to POST /api/mobile/inbox (bearer).
+// Fails silently everywhere so it can never break the page.
 //
 // Storage shape:
 //   cteEngagementEvents: [
@@ -14,6 +15,7 @@
   const STORE_KEY = 'cteEngagementEvents';
   const MAX_EVENTS = 200;
   const NOTIF_PATH_RE = /^\/notifications(\/|$)/;
+  const SITE = 'https://creatortrendengine.com';
 
   function safe(fn) {
     try {
@@ -82,6 +84,37 @@
       if (events.some((e) => e.id === evt.id)) return;
       const next = [evt, ...events].slice(0, MAX_EVENTS);
       safe(() => chrome.storage.local.set({ [STORE_KEY]: next }));
+      syncToServer([evt]);
+    });
+  }
+
+  // Push engagement events to the CTE server when inbox sync is enabled
+  // and a bearer token is configured. Fails silently — local storage is
+  // the source of truth; server sync is best-effort.
+  function syncToServer(events) {
+    safe(() => {
+      chrome.storage.sync.get({ featureInboxSync: false }, (syncItems) => {
+        if (!syncItems.featureInboxSync) return;
+        chrome.storage.local.get({ cteApiToken: '' }, (localItems) => {
+          const token = (localItems.cteApiToken || '').trim();
+          if (!token) return;
+          const payload = events.map((e) => ({
+            platform: 'x',
+            kind: e.type === 'reply' ? 'reply' : e.type === 'quote' ? 'quote' : 'mention',
+            actor: e.actorName || e.actor || null,
+            text: e.snippet || null,
+            postUrl: e.url || null,
+          }));
+          fetch('https://creatortrendengine.com/api/mobile/inbox', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ events: payload }),
+          }).catch(() => {});
+        });
+      });
     });
   }
 

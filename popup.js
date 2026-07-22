@@ -81,6 +81,8 @@ const statusEl = document.getElementById('status');
 const leaderboardToggle = document.getElementById('feat-leaderboard');
 const copyMdToggle = document.getElementById('feat-copy-md');
 const starChartToggle = document.getElementById('feat-starchart');
+const inboxSyncToggle = document.getElementById('feat-inbox-sync');
+const inboxSyncToggle = document.getElementById('feat-inbox-sync');
 const leaderboardCountInput = document.getElementById('lb-count');
 const colListEl = document.getElementById('lb-col-list');
 const grokTemplateSelect = document.getElementById('grok-template-select');
@@ -169,6 +171,8 @@ chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   leaderboardToggle.checked = !!items.featureVelocityLeaderboard;
   copyMdToggle.checked = items.featureCopyAsMarkdown !== false;
   starChartToggle.checked = items.featureStarChart !== false;
+  inboxSyncToggle.checked = items.featureInboxSync === true;
+  if (inboxSyncToggle) inboxSyncToggle.checked = !!items.featureInboxSync;
   leaderboardCountInput.value = normalizeCount(items.leaderboardCount);
   chrome.storage.local.get({ cteApiToken: '' }, (local) => {
     if (apiTokenInput && local.cteApiToken) apiTokenInput.value = local.cteApiToken;
@@ -334,6 +338,18 @@ copyMdToggle.addEventListener('change', () => {
 starChartToggle.addEventListener('change', () => {
   chrome.storage.sync.set({ featureStarChart: starChartToggle.checked }, () => {
     flash(tr(starChartToggle.checked ? 'flashStarChartOn' : 'flashStarChartOff'));
+  });
+});
+
+inboxSyncToggle.addEventListener('change', () => {
+  chrome.storage.sync.set({ featureInboxSync: inboxSyncToggle.checked }, () => {
+    flash(inboxSyncToggle.checked ? 'Inbox sync enabled' : 'Inbox sync disabled');
+  });
+});
+
+inboxSyncToggle?.addEventListener('change', () => {
+  chrome.storage.sync.set({ featureInboxSync: inboxSyncToggle.checked }, () => {
+    flash(inboxSyncToggle.checked ? 'Inbox sync on' : 'Inbox sync off');
   });
 });
 
