@@ -9,6 +9,7 @@ import { readFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPackageFilesExist, packageFiles } from "./manifest-files.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -20,25 +21,11 @@ const out = `cte-pulse-v${manifest.version}.zip`;
 if (!existsSync(DIST)) mkdirSync(DIST, { recursive: true });
 if (existsSync(resolve(DIST, out))) rmSync(resolve(DIST, out));
 
-// Files to bundle. Listed explicitly to avoid surprise inclusion of
-// large/private files. Add new top-level files here as needed.
-const include = [
-  "manifest.json",
-  "bridge.js",
-  "content.js",
-  "starchart.js",
-  "cte.js",
-  "cte-publish.js",
-  "popup.html",
-  "popup.js",
-  "styles.css",
-  "cte.css",
-  "cte-publish.css",
-  "lib",
-  "icons",
-  "_locales",
-  "LICENSE",
-];
+// Keep the core allow-list small, then automatically include every asset the
+// manifest declares. This prevents a valid-looking ZIP from silently omitting
+// newly added content scripts.
+const include = packageFiles(manifest);
+assertPackageFilesExist(ROOT, include);
 
 const cmd = `cd "${ROOT}" && zip -r "${resolve(DIST, out)}" ${include.map((p) => `"${p}"`).join(" ")} -x "*.DS_Store" "*/node_modules/*"`;
 execSync(cmd, { stdio: "inherit" });
