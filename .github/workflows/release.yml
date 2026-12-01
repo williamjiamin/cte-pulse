@@ -14,23 +14,26 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Same packer as local builds: fails if manifest.json names a file the
+      # zip would not contain.
       - name: Build zip
         run: |
-          mkdir -p dist
-          zip -r dist/x-viral-monitor-${{ github.ref_name }}.zip \
-            manifest.json content.js bridge.js starchart.js popup.html popup.js styles.css \
-            _locales/ icons/ lib/
+          node scripts/build-zip.mjs
 
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
-          files: dist/x-viral-monitor-${{ github.ref_name }}.zip
+          files: dist/cte-pulse-v*.zip
           body: |
-            ## X Viral Monitor ${{ github.ref_name }}
+            ## CTE Pulse ${{ github.ref_name }}
 
             ### Install
 
-            1. Download `x-viral-monitor-${{ github.ref_name }}.zip` below
+            1. Download the `cte-pulse-v<version>.zip` below
             2. Unzip the downloaded file
             3. Open Chrome → `chrome://extensions/`
             4. Toggle **Developer mode** on (top right corner)
