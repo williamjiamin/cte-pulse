@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "permissions": ["storage"],
@@ -27,10 +27,15 @@
     },
     {
       "matches": ["https://x.com/*", "https://pro.x.com/*"],
-      "js": ["lib/x-net-hook.js", "lib/x-client-transaction.js", "lib/grok-reply.js", "content.js", "starchart.js", "cte.js"],
+      "js": ["lib/x-net-hook.js", "lib/x-client-transaction.js", "lib/grok-reply.js", "content.js", "starchart.js"],
       "css": ["styles.css", "cte.css"],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://pro.x.com/*"],
+      "js": ["cte.js"],
+      "run_at": "document_start"
     },
     {
       "matches": ["https://x.com/*"],

@@ -82,7 +82,6 @@ const leaderboardToggle = document.getElementById('feat-leaderboard');
 const copyMdToggle = document.getElementById('feat-copy-md');
 const starChartToggle = document.getElementById('feat-starchart');
 const inboxSyncToggle = document.getElementById('feat-inbox-sync');
-const inboxSyncToggle = document.getElementById('feat-inbox-sync');
 const leaderboardCountInput = document.getElementById('lb-count');
 const colListEl = document.getElementById('lb-col-list');
 const grokTemplateSelect = document.getElementById('grok-template-select');
@@ -343,12 +342,6 @@ starChartToggle.addEventListener('change', () => {
 inboxSyncToggle.addEventListener('change', () => {
   chrome.storage.sync.set({ featureInboxSync: inboxSyncToggle.checked }, () => {
     flash(inboxSyncToggle.checked ? 'Inbox sync enabled' : 'Inbox sync disabled');
-  });
-});
-
-inboxSyncToggle?.addEventListener('change', () => {
-  chrome.storage.sync.set({ featureInboxSync: inboxSyncToggle.checked }, () => {
-    flash(inboxSyncToggle.checked ? 'Inbox sync on' : 'Inbox sync off');
   });
 });
 
