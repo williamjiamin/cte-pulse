@@ -1,6 +1,6 @@
 {
   "name": "cte-pulse",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Creator Trend Engine — X tweet trend scores + one-click compose. Chrome extension companion to creatortrendengine.com.",
   "private": true,
   "type": "module",
