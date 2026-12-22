@@ -37,6 +37,9 @@ const DEFAULT_FEATURES = {
   grokSelectedArticlePromptId: 'article-default',
   grokTemporaryChat: true,
 };
+// Every request to creatortrendengine.com goes through background.js.
+const cte = (call, args) =>
+  chrome.runtime.sendMessage({ ...args, cte: call }).catch(() => ({ ok: false, status: 0, data: null }));
 const STORAGE_DEFAULTS = { ...DEFAULT_THRESHOLDS, ...DEFAULT_FEATURES };
 
 // Apply chrome.i18n translations to any element marked with data-i18n.
@@ -465,10 +468,7 @@ resetBtn.addEventListener('click', () => {
   chrome.storage.sync.set(DEFAULT_THRESHOLDS, () => flash(tr('flashReset')));
 });
 
-// ---- CTE account block: fetches session + plan from creatortrendengine.com ----
-// Uses fetch with `credentials: 'include'` so the user's existing CTE cookie
-// is sent. Required for this to work: host_permissions for the CTE origin
-// (set in manifest.json). We never store the cookie ourselves.
+// ---- CTE account block: name + plan of the account signed in on creatortrendengine.com ----
 (function bootCteAccount() {
   const SITE = 'https://creatortrendengine.com';
   const root = document.getElementById('cte-account');
@@ -481,30 +481,18 @@ resetBtn.addEventListener('click', () => {
   root.style.display = 'block';
   outEl.style.display = 'block';
 
-  fetch(`${SITE}/api/auth/session`, { credentials: 'include' })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      const user = data?.user;
-      if (!user) return;
-      // Pull plan from /api/usage which already exposes the user_profile row.
-      return fetch(`${SITE}/api/usage`, { credentials: 'include' })
-        .then((r) => (r.ok ? r.json() : { plan: 'free' }))
-        .then((u) => ({ user, plan: u?.plan || 'free' }));
-    })
-    .then((info) => {
-      if (!info?.user) return;
+  cte('account')
+    .then(({ data: info }) => {
+      if (!info) return; // signed out or offline: the signed-out hint stays
       outEl.style.display = 'none';
       inEl.style.display = 'block';
-      handleEl.textContent = info.user.email || info.user.name || 'signed in';
+      handleEl.textContent = info.name || 'signed in';
       planEl.textContent = info.plan;
       // If already paid, swap Upgrade for Portal.
       if (info.plan === 'pro' || info.plan === 'studio') {
         upgradeEl.textContent = chrome.i18n.getMessage('popupBilling') || 'Billing';
         upgradeEl.href = `${SITE}/account#plan`;
       }
-    })
-    .catch(() => {
-      // Network blocked or user offline — leave the signed-out hint visible.
     });
 })();
 
@@ -603,7 +591,6 @@ resetBtn.addEventListener('click', () => {
 // ── Daily hook + top trends (public endpoints, no auth) ─────────────────────
 // Fails silently: any error just leaves the section hidden.
 (function initDaily() {
-  const SITE = 'https://creatortrendengine.com';
   const root = document.getElementById('cte-daily');
   const hookWrap = document.getElementById('cte-daily-hook-wrap');
   const hookEl = document.getElementById('cte-daily-hook');
@@ -612,9 +599,8 @@ resetBtn.addEventListener('click', () => {
   const trendsList = document.getElementById('cte-daily-trends');
   if (!root) return;
 
-  fetch(`${SITE}/api/mobile/hooks/daily`)
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
+  cte('dailyHook')
+    .then(({ data }) => {
       const hook = data?.hook;
       if (!hook?.template) return;
       hookEl.textContent = hook.template;
@@ -631,9 +617,8 @@ resetBtn.addEventListener('click', () => {
     })
     .catch(() => {});
 
-  fetch(`${SITE}/api/mobile/trends`)
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
+  cte('trends')
+    .then(({ data }) => {
       const cards = Array.isArray(data?.cards) ? data.cards.slice(0, 3) : [];
       if (cards.length === 0) return;
       for (const card of cards) {
@@ -660,7 +645,6 @@ resetBtn.addEventListener('click', () => {
 
 // ── CRM notes (syncs via bearer token if linked, local-only otherwise) ──────
 (function initCrm() {
-  const SITE = 'https://creatortrendengine.com';
   const root = document.getElementById('cte-crm');
   const listEl = document.getElementById('cte-crm-list');
   const handleInput = document.getElementById('cte-crm-handle');
@@ -668,7 +652,6 @@ resetBtn.addEventListener('click', () => {
   const saveBtn = document.getElementById('cte-crm-save');
   if (!root || !listEl || !handleInput || !noteInput || !saveBtn) return;
 
-  let apiToken = '';
   let notes = [];
 
   function renderNotes() {
@@ -710,11 +693,9 @@ resetBtn.addEventListener('click', () => {
   }
 
   function loadFromServer() {
-    if (!apiToken) { loadLocal(); return; }
-    fetch(`${SITE}/api/mobile/crm`, { headers: { authorization: `Bearer ${apiToken}` } })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.notes)) {
+    cte('listNotes')
+      .then(({ ok, data }) => {
+        if (ok && Array.isArray(data?.notes)) {
           notes = data.notes.map((n) => ({ handle: n.handle, note: n.note }));
           saveLocal();
           renderNotes();
@@ -738,37 +719,18 @@ resetBtn.addEventListener('click', () => {
     renderNotes();
     handleInput.value = '';
     noteInput.value = '';
-    if (apiToken) {
-      fetch(`${SITE}/api/mobile/crm`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiToken}` },
-        body: JSON.stringify({ handle, note }),
-      }).catch(() => {});
-    }
+    cte('saveNote', { handle, note });
   }
 
   function removeNote(handle) {
     notes = notes.filter((n) => n.handle !== handle);
     saveLocal();
     renderNotes();
-    if (apiToken) {
-      fetch(`${SITE}/api/mobile/crm`, {
-        method: 'DELETE',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiToken}` },
-        body: JSON.stringify({ handle }),
-      }).catch(() => {});
-    }
+    cte('deleteNote', { handle });
   }
 
   saveBtn.addEventListener('click', saveNote);
   noteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveNote(); } });
 
-  try {
-    chrome.storage.local.get({ cteApiToken: '' }, (items) => {
-      apiToken = (items.cteApiToken || '').trim();
-      loadFromServer();
-    });
-  } catch (_) {
-    loadLocal();
-  }
+  loadFromServer(); // falls back to the notes on this device when no token is saved
 })();

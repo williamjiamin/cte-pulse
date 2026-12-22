@@ -1,4 +1,4 @@
-# Listing kit: CTE Pulse 1.4.1 (2026-12-01)
+# Listing kit: CTE Pulse 1.5.0 (written 2026-12-01 for 1.4.1; permissions and texts unchanged)
 
 Not on the Chrome Web Store yet (searched under the publisher name on 2026-12-01). Companion to
 the paid site creatortrendengine.com. The extension itself is free; it has no in-extension
@@ -72,7 +72,7 @@ before submission, for example a page on creatortrendengine.com (suggested:
 | Permission | Justification |
 |---|---|
 | `storage` | Saves display settings, thresholds, the active thread queue, the local engagement inbox, CRM notes and the optional CTE API token. |
-| host `creatortrendengine.com` (and `www.`) | Reads the signed-in user's plan and usage with their existing CTE session, and loads daily hooks and trends, from the companion service. |
+| host `creatortrendengine.com` (and `www.`) | Reads the signed-in user's plan and usage with their existing CTE session, and loads daily hooks and trends, from the companion service. All requests are made by the extension's service worker. |
 | content scripts on `x.com`, `pro.x.com` | Draws trend badges and the leaderboard from data the page already loads, adds the CTE and Draft buttons, the thread publisher and the notifications inbox. |
 | content script on `linkedin.com/feed` | Adds the "Compose in CTE" button to feed posts. |
 | content script on `bsky.app` | Adds the "Compose in CTE" button on Bluesky. |

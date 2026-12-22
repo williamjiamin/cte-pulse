@@ -15,7 +15,6 @@
   const STORE_KEY = 'cteEngagementEvents';
   const MAX_EVENTS = 200;
   const NOTIF_PATH_RE = /^\/notifications(\/|$)/;
-  const SITE = 'https://creatortrendengine.com';
 
   function safe(fn) {
     try {
@@ -88,33 +87,11 @@
     });
   }
 
-  // Push engagement events to the CTE server when inbox sync is enabled
-  // and a bearer token is configured. Fails silently — local storage is
-  // the source of truth; server sync is best-effort.
+  // Best-effort push to the CTE server. background.js checks the Inbox sync switch and the token;
+  // local storage stays the source of truth.
   function syncToServer(events) {
     safe(() => {
-      chrome.storage.sync.get({ featureInboxSync: false }, (syncItems) => {
-        if (!syncItems.featureInboxSync) return;
-        chrome.storage.local.get({ cteApiToken: '' }, (localItems) => {
-          const token = (localItems.cteApiToken || '').trim();
-          if (!token) return;
-          const payload = events.map((e) => ({
-            platform: 'x',
-            kind: e.type === 'reply' ? 'reply' : e.type === 'quote' ? 'quote' : 'mention',
-            actor: e.actorName || e.actor || null,
-            text: e.snippet || null,
-            postUrl: e.url || null,
-          }));
-          fetch('https://creatortrendengine.com/api/mobile/inbox', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-              authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({ events: payload }),
-          }).catch(() => {});
-        });
-      });
+      chrome.runtime.sendMessage({ cte: 'syncInbox', events }).catch(() => {});
     });
   }
 

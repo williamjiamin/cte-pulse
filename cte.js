@@ -13,7 +13,6 @@
 
   const CTE_BASE = "https://creatortrendengine.com";
   const COMPOSE_PATH = "/compose";
-  const DRAFTS_PATH = "/api/v1/drafts";
   const BUTTON_SELECTOR = '[role="group"][id^="id__"]';
   const PROCESSED_ATTR = "data-cte-pulse-processed";
 
@@ -89,37 +88,25 @@
     btn.addEventListener("click", async (e) => {
       e.preventDefault();
       e.stopPropagation();
+      const label = btn.querySelector(".cte-pulse-compose-label");
+      const show = (message) => {
+        label.textContent = message;
+        setTimeout(() => { label.textContent = "Draft"; }, 2000);
+      };
+      const post = findTweetText(article);
+      if (!post) return;
+      const handle = findHandle(article);
+      const title = truncate(`${handle ? handle + ": " : ""}${post}`, 120);
+      let reply = null;
       try {
-        const items = await chrome.storage.local.get({ cteApiToken: "" });
-        const token = (items.cteApiToken || "").trim();
-        if (!token) {
-          btn.querySelector(".cte-pulse-compose-label").textContent = "No token";
-          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 1500);
-          return;
-        }
-        const text = findTweetText(article);
-        const handle = findHandle(article);
-        if (!text) return;
-        const title = truncate(`${handle ? handle + ": " : ""}${text}`, 120);
-        const res = await fetch(`${CTE_BASE}${DRAFTS_PATH}`, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({ title, posts: [{ text: truncate(text, 500) }] }),
-        });
-        if (res.ok) {
-          btn.querySelector(".cte-pulse-compose-label").textContent = "Saved ✓";
-          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
-        } else {
-          btn.querySelector(".cte-pulse-compose-label").textContent = "Error";
-          setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
-        }
+        reply = await chrome.runtime.sendMessage({ cte: "saveDraft", title, post: truncate(post, 500) });
       } catch (_) {
-        btn.querySelector(".cte-pulse-compose-label").textContent = "Error";
-        setTimeout(() => { btn.querySelector(".cte-pulse-compose-label").textContent = "Draft"; }, 2000);
+        // The extension was updated while this tab was open.
       }
+      if (reply?.ok) show("Saved ✓");
+      else if (reply?.error === "no-token") show("No token");
+      else if (reply?.status === 401) show("Bad token");
+      else show(reply ? "Error" : "Reload page");
     });
     return btn;
   }
