@@ -1,11 +1,9 @@
 # Privacy Policy: CTE Pulse
 
-**Last updated:** 2026-12-01 (version 1.4.1)
+**Last updated:** 2026-12-22 (version 1.5.0)
 
 CTE Pulse is the browser companion to Creator Trend Engine (creatortrendengine.com). This policy
-describes exactly what the extension reads, stores and sends. The earlier policy in this file was
-inherited from the open-source project the trend-score engine is based on and no longer matched
-the extension; this version replaces it.
+describes exactly what the extension reads, stores and sends.
 
 ## What the extension reads on the pages you visit
 
@@ -64,9 +62,8 @@ remove all stored data.
 
 ## Open source
 
-Source: https://github.com/williamjiamin/cte-pulse (MIT). The trend-score engine is derived from
-the MIT-licensed x-viral-monitor project; see LICENSE.
+The trend-score engine is derived from the MIT-licensed x-viral-monitor project; its licence ships inside the extension.
 
 ## Contact
 
-Open an issue on the GitHub repository above, or use the contact page on creatortrendengine.com.
+Privacy questions: email the developer address shown on this extension's Chrome Web Store page, or use its Support tab. Please do not include passwords or other sensitive data.

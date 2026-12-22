@@ -59,13 +59,13 @@ Creator Trend Engine is a separate paid service; the extension is free.
 | 4 | The thread publisher overlay on x.com/compose with post 2 of 5 queued | Publish a whole thread, one post at a time |
 | 5 | The popup: plan, daily hooks and trends, feature switches | Your plan, today's hooks and every switch in one place |
 
-`store-assets/screenshot-1280x800.png` exists (one shot; check it shows 1.4.x UI before reuse).
+Ready since 2026-12-22, from the real 1.5.0 popup with sample data: `store-assets/popup-1.5/` (three pictures, tile, marquee).
+The older pictures in `store-assets/` carry another product name ("X Viral Monitor"); do not upload them.
+Pictures 1 to 4 of the table need a signed-in X page and are still to be taken.
 
 ## Privacy policy
 
-Text: `store-assets/privacy-policy.md` (rewritten in this PR). It must be hosted at a public URL
-before submission, for example a page on creatortrendengine.com (suggested:
-`https://creatortrendengine.com/extension/privacy`, unverified that it exists).
+Live: https://williamjiamin.github.io/chrome-extensions-privacy/cte-pulse.html (text: `store-assets/privacy-policy.md`).
 
 ## Permission justifications
 
