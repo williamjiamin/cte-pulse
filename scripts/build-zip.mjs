@@ -27,6 +27,7 @@ const outPath = resolve(DIST, out);
 // large/private files. Add new top-level files here as needed.
 const include = [
   "manifest.json",
+  "background.js",
   "bridge.js",
   "content.js",
   "starchart.js",

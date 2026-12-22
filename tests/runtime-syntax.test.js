@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const root = new URL('../', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', root), 'utf8'));
 
-const scripts = new Set(['popup.js']);
+const scripts = new Set(['popup.js', manifest.background.service_worker]);
 for (const cs of manifest.content_scripts || []) for (const f of cs.js || []) scripts.add(f);
 
 describe('runtime scripts', () => {

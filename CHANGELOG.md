@@ -1,5 +1,16 @@
 # Changelog: CTE Pulse
 
+## 1.5.0 (2026-12-22)
+
+- Fix: Draft and Inbox sync now reach Creator Trend Engine. They were sent from the x.com page, which
+  the browser blocks (the API sends no cross-origin headers), so Draft always ended in "Error". All API
+  requests now go through a service worker, `background.js`.
+- Fix: the popup shows your account and plan again. It still asked the site's old session address (404).
+- Your API token is no longer read by any script on x.com; the worker accepts a short list of named
+  calls and never a URL.
+- Draft says what went wrong: "No token", "Bad token", or "Reload page" after an update.
+- No new permissions.
+
 ## 1.4.1 (2026-12-01)
 
 - Fix: the packaged zip was missing `cte-engagement.js`, `cte-linkedin.js` and `cte-bsky.js`,
