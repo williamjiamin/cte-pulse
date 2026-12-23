@@ -15,7 +15,7 @@ const context = await chromium.launchPersistentContext(profileDir, {
   headless: false,
   viewport: { width: 1360, height: 900 },
   args: [
-    `--disable-extensions-except=${extensionDir}`,
+    "--mute-audio", `--disable-extensions-except=${extensionDir}`,
     `--load-extension=${extensionDir}`,
   ],
 });
