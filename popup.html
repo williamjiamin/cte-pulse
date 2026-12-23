@@ -166,6 +166,7 @@
     }
     .feature-row .ft-body { flex: 1; min-width: 0; }
     .feature-row label { cursor: pointer; display: block; }
+    .feature-row[hidden] { display: none; }
     .feature-row.grok-template {
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.78);
@@ -418,17 +419,27 @@
       </div>
     </div>
 
-    <div class="feature-row grok-template">
+    <div class="feature-row">
+      <input id="feat-grok-reply" type="checkbox">
+      <div class="ft-body">
+        <label for="feat-grok-reply">
+          <div class="ft-title" data-i18n="featureGrokReplyTitle">✦ Reply ideas from Grok</div>
+          <div class="ft-desc" data-i18n="featureGrokReplyDesc">Adds a "Reply ideas" button to X's reply box. It sends the post to X's own Grok in your session when you click it.</div>
+        </label>
+      </div>
+    </div>
+
+    <div class="feature-row grok-template" hidden>
       <div class="ft-body">
         <div class="grok-template-grid">
           <select id="grok-template-select" aria-label="Grok prompt template"></select>
           <input id="grok-template-name" type="text" aria-label="Grok prompt template name">
         </div>
         <label class="field" for="grok-prompt">
-          <span>推文模板（短推文，&lt;600 字）</span>
+          <span data-i18n="grokPostTemplate">Prompt for posts (under 600 characters)</span>
           <textarea id="grok-prompt" spellcheck="false"></textarea>
         </label>
-        <div class="ft-desc" data-i18n="popupGrokPromptHint">Use [推文内容] where the source tweet should be inserted. Click AI 生成 in a reply box, choose a template, then pick one generated option to fill the reply.</div>
+        <div class="ft-desc" data-i18n="popupGrokPromptHint">Write [post] where the text of the post should go. Click Reply ideas in a reply box, choose a prompt, then pick one idea to fill in.</div>
         <label class="inline-toggle" for="grok-temp-chat">
           <input id="grok-temp-chat" type="checkbox">
           <span data-i18n="popupGrokTempChatLabel">Use temporary chat (don't pollute Grok history)</span>
@@ -442,17 +453,17 @@
       </div>
     </div>
 
-    <div class="feature-row grok-template">
+    <div class="feature-row grok-template" hidden>
       <div class="ft-body">
         <div class="grok-template-grid">
           <select id="grok-article-template-select" aria-label="Grok article prompt template"></select>
           <input id="grok-article-template-name" type="text" aria-label="Grok article template name">
         </div>
         <label class="field" for="grok-article-prompt">
-          <span>文章模板（X Article / 长文，≥600 字时使用）</span>
+          <span data-i18n="grokArticleTemplate">Prompt for articles and long posts</span>
           <textarea id="grok-article-prompt" spellcheck="false"></textarea>
         </label>
-        <div class="ft-desc">回复 X 上的长文 / Article 时自动使用这组模板。同样支持 [推文内容] 占位符。</div>
+        <div class="ft-desc" data-i18n="grokArticleHint">Used by itself when you reply to a long post. [post] stands for its text.</div>
         <div class="actions compact">
           <button type="button" id="grok-article-prompt-add" data-i18n="btnAdd">Add</button>
           <button type="button" id="grok-article-prompt-save" data-i18n="btnSave">Save</button>

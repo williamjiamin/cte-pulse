@@ -35,6 +35,10 @@ describe('renderPrompt', () => {
     expect(api.renderPrompt('hello world', 'before [推文内容] after')).toBe('before hello world after');
   });
 
+  it('uses [post], and still fills prompts saved with the old placeholder', () => {
+    expect(api.renderPrompt('hi', '[post] + [推文内容]')).toBe('hi + hi');
+  });
+
   it('replaces every occurrence of the placeholder', () => {
     expect(api.renderPrompt('X', '[推文内容] / [推文内容]')).toBe('X / X');
   });
@@ -46,7 +50,7 @@ describe('renderPrompt', () => {
   it('falls back to default prompt when template empty', () => {
     const out = api.renderPrompt('hello', '');
     expect(out).toContain('hello');
-    expect(out).toContain('为我生成');
+    expect(out).toContain('Write 10 replies');
   });
 
   it('trims whitespace from inputs', () => {

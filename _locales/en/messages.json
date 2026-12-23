@@ -304,7 +304,7 @@
     "message": "Grok comment prompt"
   },
   "popupGrokPromptHint": {
-    "message": "Use [推文内容] where the source tweet should be inserted. Click AI Generate in a reply box, choose a template, then pick one generated option to fill the reply."
+    "message": "Write [post] where the text of the post should go. Click Reply ideas in a reply box, choose a prompt, then pick one idea to fill in."
   },
   "popupGrokTempChatLabel": {
     "message": "Use temporary chat (don't pollute Grok history)"
@@ -320,5 +320,26 @@
   },
   "flashGrokPromptReset": {
     "message": "Grok prompt reset ✓"
+  },
+  "featureGrokReplyTitle": {
+    "message": "✦ Reply ideas from Grok"
+  },
+  "featureGrokReplyDesc": {
+    "message": "Adds a \"Reply ideas\" button to X's reply box. It sends the post to X's own Grok in your session when you click it."
+  },
+  "flashGrokReplyOn": {
+    "message": "Reply ideas on ✓"
+  },
+  "flashGrokReplyOff": {
+    "message": "Reply ideas off"
+  },
+  "grokPostTemplate": {
+    "message": "Prompt for posts (under 600 characters)"
+  },
+  "grokArticleTemplate": {
+    "message": "Prompt for articles and long posts"
+  },
+  "grokArticleHint": {
+    "message": "Used by itself when you reply to a long post. [post] stands for its text."
   }
 }

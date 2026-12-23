@@ -93,16 +93,15 @@ window.postMessage({ type: 'XVM_REQUEST_SETTINGS' }, '*');
 
 // === Request Interception (fetch + XHR) ===
 const GRAPHQL_RE = /\/i\/api\/graphql\//;
-const DEFAULT_GROK_COMMENT_PROMPT = '[推文内容]\n\n为我生成针对该推文的10条评论,每条评论用代码块包裹';
+const DEFAULT_GROK_COMMENT_PROMPT = '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.';
 const DEFAULT_GROK_PROMPT_TEMPLATES = [
-  { id: 'default', name: '默认评论', prompt: DEFAULT_GROK_COMMENT_PROMPT },
-  { id: 'short-cn', name: '中文短评', prompt: '[推文内容]\n\n为该推文生成10条自然、简短、像真人回复的中文评论,每条评论用代码块包裹' },
-  { id: 'sharp', name: '犀利观点', prompt: '[推文内容]\n\n为该推文生成10条有观点、有信息密度、但不人身攻击的评论,每条评论用代码块包裹' },
-  { id: 'tieba-laoge', name: '贴吧老哥', prompt: '[推文内容]\n\n用百度贴吧老哥的语气为该推文生成10条评论。要求：\n- 整体阴阳怪气，但不带脏字、不人身攻击\n- 自然融入老哥常用语：急了/急了急了、蚌埠住了、典/孝/乐、典中典、绷不住了、就这？、好家伙、家人们谁懂啊\n- 可适度用 🤡😅🤣 这类表情，但不要每条都用\n- 保持口语感，不要装文艺、不要写得像新闻评论\n- 每条评论控制在 30 字以内，简短精悍\n- 每条评论用代码块包裹' },
+  { id: 'default', name: 'Reply ideas', prompt: '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.' },
+  { id: 'short', name: 'Short and friendly', prompt: '[post]\n\nWrite 10 short, natural replies to this post that sound like a real person, in the language of the post. Put each reply in its own code block.' },
+  { id: 'sharp', name: 'Clear opinion', prompt: '[post]\n\nWrite 10 replies to this post that take a clear position and add information, without attacking anyone. Put each reply in its own code block.' },
 ];
 const DEFAULT_GROK_ARTICLE_PROMPT_TEMPLATES = [
-  { id: 'article-default', name: '文章评论', prompt: '以下是一篇 X 长文 / Article：\n\n[推文内容]\n\n为这篇长文生成10条评论。要求：每条评论引用文章中具体的观点或论据进行回应（赞同/质疑/补充），避免笼统的"很有启发"这类空话；语气自然像真人；每条评论用代码块包裹。' },
-  { id: 'article-deep', name: '深度回应', prompt: '以下是一篇长文：\n\n[推文内容]\n\n挑选这篇长文中最值得讨论的3-5个核心论点，针对每个论点给出1-2条有信息密度的评论（提出延伸思考、反例、或个人经验），每条评论用代码块包裹。' },
+  { id: 'article-default', name: 'Reply to an article', prompt: 'Here is a long post from X:\n\n[post]\n\nWrite 10 replies. Each one answers a specific point or argument in the text (agree, question or add to it), avoids empty praise and sounds natural. Put each reply in its own code block.' },
+  { id: 'article-deep', name: 'Deeper discussion', prompt: 'Here is a long post:\n\n[post]\n\nPick the 3 to 5 points most worth discussing and write 1 or 2 informative replies to each (a further thought, a counterexample or a question). Put each reply in its own code block.' },
 ];
 // Tweet length threshold separating "short tweet" templates from "long article"
 // templates. X tweets cap at 280 chars by default; longer (long-form posts /
@@ -115,23 +114,32 @@ let grokArticlePromptTemplates = DEFAULT_GROK_ARTICLE_PROMPT_TEMPLATES.map((tpl)
 let grokSelectedTemplateId = 'default';
 let grokSelectedArticleTemplateId = 'article-default';
 let grokTemporaryChat = true;
+let grokEnabled = false; // Off until the user turns the reply helper on in the popup.
 let grokLastReplyArticle = null;
 
 window.postMessage({ type: 'XVM_GROK_SETTINGS_REQUEST' }, '*');
 
-// Pre-warm tx-id context so the first AI 生成 click is fast.
-window.__xvmXct?.warmup?.();
-
 window.addEventListener('message', (event) => {
   if (event.source !== window) return;
   if (event.data?.type !== 'XVM_GROK_SETTINGS_LOAD') return;
+  if (typeof event.data.enabled === 'boolean' && event.data.enabled !== grokEnabled) {
+    grokEnabled = event.data.enabled;
+    if (grokEnabled) {
+      window.__xvmXct?.warmup?.(); // Prepares the first request; nothing is fetched while the helper is off.
+      injectGrokReplyButtons();
+    } else {
+      closeGrokOptions();
+      closeGrokTemplateMenu();
+      document.querySelectorAll('.xvm-grok-generate-btn').forEach((btn) => btn.remove());
+    }
+  }
   if (typeof event.data.promptTemplate === 'string' && event.data.promptTemplate.trim()) {
     grokPromptTemplate = event.data.promptTemplate;
   }
   if (Array.isArray(event.data.promptTemplates) && event.data.promptTemplates.length) {
     grokPromptTemplates = normalizeGrokPromptTemplates(event.data.promptTemplates);
   } else if (grokPromptTemplate) {
-    grokPromptTemplates = normalizeGrokPromptTemplates([{ id: 'default', name: '默认评论', prompt: grokPromptTemplate }]);
+    grokPromptTemplates = normalizeGrokPromptTemplates([{ id: 'default', name: 'Reply ideas', prompt: grokPromptTemplate }]);
   }
   if (Array.isArray(event.data.articlePromptTemplates) && event.data.articlePromptTemplates.length) {
     grokArticlePromptTemplates = normalizeGrokPromptTemplates(event.data.articlePromptTemplates);
@@ -205,7 +213,7 @@ function normalizeGrokPromptTemplates(raw) {
     seen.add(id);
     out.push({
       id,
-      name: String(item?.name || `模板 ${out.length + 1}`).trim() || `模板 ${out.length + 1}`,
+      name: String(item?.name || `Template ${out.length + 1}`).trim() || `Template ${out.length + 1}`,
       prompt,
     });
   }
@@ -1233,7 +1241,7 @@ function bootGrokInjectorRetries() {
 // every 2s, no-op when button is already there.
 setInterval(() => {
   const composer = document.querySelector('[data-testid="tweetTextarea_0"][contenteditable="true"], div[role="textbox"][contenteditable="true"]');
-  if (composer && !document.querySelector('.xvm-grok-generate-btn')) {
+  if (grokEnabled && composer && !document.querySelector('.xvm-grok-generate-btn')) {
     injectGrokReplyButtons();
   }
 }, 2000);
@@ -1533,7 +1541,7 @@ function showGrokTemplateMenu(anchor, editable, kind = 'tweet') {
   const menu = document.createElement('div');
   menu.className = 'xvm-grok-template-menu';
   menu.innerHTML = `
-    <div class="xvm-grok-template-menu-head">${kind === 'article' ? '文章评论模板' : '推文评论模板'}</div>
+    <div class="xvm-grok-template-menu-head">${kind === 'article' ? 'Replies to an article' : 'Replies to a post'}</div>
     <div class="xvm-grok-template-menu-list"></div>
   `;
   const list = menu.querySelector('.xvm-grok-template-menu-list');
@@ -1580,7 +1588,7 @@ function showGrokOptions(comments, editable, opts = {}) {
     panel.className = 'xvm-grok-options';
     panel.innerHTML = `
       <div class="xvm-grok-options-head">
-        <strong>Grok 评论候选</strong>
+        <strong>Reply ideas from Grok</strong>
         <span class="xvm-grok-options-status" aria-live="polite"></span>
         <button type="button" class="xvm-grok-close" aria-label="Close">×</button>
       </div>
@@ -1592,8 +1600,8 @@ function showGrokOptions(comments, editable, opts = {}) {
   const status = panel.querySelector('.xvm-grok-options-status');
   if (status) {
     status.textContent = opts.streaming
-      ? `生成中 ${comments.length}…`
-      : (comments.length ? `共 ${comments.length} 条` : '');
+      ? `Writing ${comments.length}…`
+      : (comments.length ? `${comments.length} ideas` : '');
   }
   const list = panel.querySelector('.xvm-grok-options-list');
   list.innerHTML = '';
@@ -1602,11 +1610,11 @@ function showGrokOptions(comments, editable, opts = {}) {
     btn.type = 'button';
     btn.className = 'xvm-grok-choice';
     btn.textContent = comment;
-    btn.title = '填充到回复框';
+    btn.title = 'Put this in the reply box';
     btn.addEventListener('click', () => {
       insertTextIntoReply(editable, comment);
       closeGrokOptions();
-      showToast('已填充评论');
+      showToast('Reply filled in');
     });
     btn.dataset.idx = String(idx + 1);
     list.appendChild(btn);
@@ -1751,7 +1759,7 @@ function showGrokOptions(comments, editable, opts = {}) {
   }
 }
 
-function setGrokButtonLabel(btn, label = 'AI 生成', loading = false) {
+function setGrokButtonLabel(btn, label = 'Reply ideas', loading = false) {
   btn.classList.toggle('xvm-grok-generate-btn--loading', loading);
   btn.innerHTML = `<span class="xvm-grok-spark" aria-hidden="true">✦</span><span>${label}</span>`;
 }
@@ -1767,7 +1775,7 @@ async function handleGrokGenerate(btn, editable, promptTemplate = null) {
   const article = findReplyArticle(root);
   const replyText = getTweetTextFromArticle(article);
   if (!replyText) {
-    showToast('未找到推文内容');
+    showToast('No post text found');
     delete btn.dataset.xvmBusy;
     return;
   }
@@ -1779,15 +1787,15 @@ async function handleGrokGenerate(btn, editable, promptTemplate = null) {
     : null;
   const ogText = ogArticle ? getTweetTextFromArticle(ogArticle) : '';
   const tweetText = (ogText && ogText !== replyText)
-    ? `【原推文】\n${ogText}\n\n【对该推文的回复】\n${replyText}`
+    ? `Original post:\n${ogText}\n\nReply to it:\n${replyText}`
     : replyText;
   const kind = isArticleLengthText(tweetText) ? 'article' : 'tweet';
 
   btn.disabled = true;
-  setGrokButtonLabel(btn, '生成中', true);
+  setGrokButtonLabel(btn, 'Writing', true);
   try {
     if (!window.__xvmGrok) {
-      throw new Error('插件未正确加载（lib/grok-reply.js 缺失），请重载扩展');
+      throw new Error('The reply helper did not load. Reload the page.');
     }
     const tpl = promptTemplate || getSelectedGrokPromptTemplate(kind);
     showGrokOptions([], editable, { streaming: true, anchor: btn });
@@ -1803,7 +1811,7 @@ async function handleGrokGenerate(btn, editable, promptTemplate = null) {
   } catch (err) {
     console.debug('[XVM-GROK] generation failed', err);
     closeGrokOptions();
-    showToast(err?.message || 'Grok 生成失败');
+    showToast(err?.message || 'Grok could not write replies');
   } finally {
     btn.disabled = false;
     setGrokButtonLabel(btn);
@@ -1812,6 +1820,7 @@ async function handleGrokGenerate(btn, editable, promptTemplate = null) {
 }
 
 function injectGrokReplyButtons(root = document) {
+  if (!grokEnabled) return;
   // X's reply textarea: the [data-testid="tweetTextarea_0"] element IS the
   // contenteditable directly (not a parent of it). Plain `textarea[…]`
   // matchers cover the rare non-Draft fallback inputs (e.g. settings forms
@@ -1842,7 +1851,7 @@ function injectGrokReplyButtons(root = document) {
     btn.type = 'button';
     btn.className = 'xvm-grok-generate-btn';
     setGrokButtonLabel(btn);
-    btn.title = '使用提示词模板生成评论';
+    btn.title = 'Get reply ideas from Grok';
     btn.addEventListener('click', (ev) => {
       ev.preventDefault();
       ev.stopPropagation();

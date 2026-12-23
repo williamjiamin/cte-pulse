@@ -1,4 +1,4 @@
-# Listing kit: CTE Pulse 1.5.0 (written 2026-12-01 for 1.4.1; permissions and texts unchanged)
+# Listing kit: CTE Pulse 1.5.1 (written 2026-12-01 for 1.4.1; permissions unchanged)
 
 Not on the Chrome Web Store yet (searched under the publisher name on 2026-12-01). Companion to
 the paid site creatortrendengine.com. The extension itself is free; it has no in-extension
@@ -31,7 +31,7 @@ ON X
 • A floating "Hot on this page" leaderboard you can sort, drag and resize
 • "Copy as Markdown" in X's share menu
 • A repost graph that shows who reposted or quoted a thread
-• AI reply ideas from X's own Grok feature, in your own X session (no API key)
+• Optional: reply ideas from X's own Grok, in your own X session (no API key; switch it on in the popup)
 • CTE pill: open the post in the Creator Trend Engine composer, ready to translate and thread
 • Draft button: save the post to your Creator Trend Engine drafts (needs your CTE API token)
 • Thread publisher: from the CTE composer, walk a thread into X's composer post by post; you press Post yourself
@@ -86,7 +86,7 @@ Collected (sent off the device, only on the user actions in the policy):
 - Website content: post text and handles the user chooses to send to CTE; engagement entries if
   Inbox sync is on.
 - Authentication information: the CTE API token the user pastes (stored locally, sent only to CTE);
-  X request headers are kept locally for the Grok helper and sent only to X.
+  while the optional Grok helper is on, X request headers are kept locally and sent only to X.
 - Personally identifiable information: other accounts' handles and display names in engagement
   entries, only with Inbox sync on.
 Not collected: health, financial, location, personal communications outside the above, web
@@ -110,6 +110,5 @@ unverified against current store wording).
 
 - Uses X's private Grok endpoint with the user's session and a reproduced request signature, and
   fills X's composer from a queue. Both are user-initiated, but X can break them with any deploy
-  and a reviewer may question them. Consider shipping the first store version with the Grok reply
-  helper switched off by default.
-- The default Grok prompt is written in Chinese; set an English default before a store release.
+  and a reviewer may question them. Since 1.5.1 the Grok reply helper is off until the user turns it on,
+  and its prompts are in English.
