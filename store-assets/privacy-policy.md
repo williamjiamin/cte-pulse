@@ -23,8 +23,9 @@ thresholds, feature switches and prompt choices.
 
 `chrome.storage.local` (this profile only): leaderboard position and size, the active thread
 queue while you publish, up to 200 engagement-inbox entries, CRM notes you type, the Creator Trend
-Engine API token you paste into the popup (if any), and request headers that X's website uses for
-its own Grok feature (kept only while you have the reply helper switched on; it is off by default).
+Engine API token you paste into the popup (if any), the addresses and the access header X's website
+uses for its own repost and search lists (kept for the repost graph), and a request header for X's Grok
+feature (kept only while you have the reply helper switched on; it is off by default).
 
 Uninstalling the extension deletes all of it.
 
@@ -43,8 +44,9 @@ Uninstalling the extension deletes all of it.
   - the popup's CRM panel reads and writes the notes you keep there.
   Creator Trend Engine's own privacy policy on creatortrendengine.com covers that data.
 - **X (x.com, grok.x.com, abs.twimg.com):** only requests your own X session would make anyway:
-  the reply helper, off until you turn it on in the popup, sends the selected tweet and prompt to X's Grok feature when you ask for
-  reply suggestions, and the thread publisher fills X's composer, where you press Post yourself.
+  the repost graph asks X who reposted or quoted a post when you open it; the reply helper, off until
+  you turn it on in the popup, sends the selected tweet and prompt to X's Grok feature when you ask for
+  reply suggestions; and the thread publisher fills X's composer, where you press Post yourself.
 - Nothing is sent to any other server. There is no advertising, analytics or tracking code.
 
 ## Chrome Web Store Limited Use
