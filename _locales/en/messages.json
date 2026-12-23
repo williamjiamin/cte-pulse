@@ -1,10 +1,10 @@
 {
   "extName": {
-    "message": "CTE Pulse",
+    "message": "CTE Pulse: Trend Scores for X, One-Click Drafts",
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Real-time trend score on X tweets · part of Creator Trend Engine",
+    "message": "Live trend-score badges on X posts, plus one click to turn any X, LinkedIn or Bluesky post into a Creator Trend Engine draft.",
     "description": "Extension description"
   },
   "popupSubtitle": {

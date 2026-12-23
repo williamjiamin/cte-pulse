@@ -4,6 +4,7 @@
 
 - The Grok reply helper is off until you turn it on in the popup. While it is off it adds no button,
   prepares no request and keeps no request signature.
+- The store name and summary say what it does.
 - Its prompts and messages are in English. Prompts you saved with the old placeholder still work;
   the new one is `[post]`.
 

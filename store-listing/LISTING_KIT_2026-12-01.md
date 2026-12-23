@@ -9,9 +9,9 @@ instead.
 ## Title (<= 75 chars)
 
 ```
-CTE Pulse: Trend Scores for X and One-Click Drafts for Creator Trend Engine
+CTE Pulse: Trend Scores for X, One-Click Drafts
 ```
-(74 chars)
+(47 chars; the store takes it from the package)
 
 ## Short description (<= 132 chars)
 
