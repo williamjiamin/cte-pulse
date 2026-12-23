@@ -22,16 +22,16 @@ const DEFAULT_FEATURES = {
   featureStarChart: true,
   leaderboardCount: 10,
   leaderboardColumns: DEFAULT_COLUMNS,
-  grokCommentPrompt: '[推文内容]\n\n为我生成针对该推文的10条评论,每条评论用代码块包裹',
+  featureGrokReply: false,
+  grokCommentPrompt: '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.',
   grokPromptTemplates: [
-    { id: 'default', name: '默认评论', prompt: '[推文内容]\n\n为我生成针对该推文的10条评论,每条评论用代码块包裹' },
-    { id: 'short-cn', name: '中文短评', prompt: '[推文内容]\n\n为该推文生成10条自然、简短、像真人回复的中文评论,每条评论用代码块包裹' },
-    { id: 'sharp', name: '犀利观点', prompt: '[推文内容]\n\n为该推文生成10条有观点、有信息密度、但不人身攻击的评论,每条评论用代码块包裹' },
-    { id: 'tieba-laoge', name: '贴吧老哥', prompt: '[推文内容]\n\n用百度贴吧老哥的语气为该推文生成10条评论。要求：\n- 整体阴阳怪气，但不带脏字、不人身攻击\n- 自然融入老哥常用语：急了/急了急了、蚌埠住了、典/孝/乐、典中典、绷不住了、就这？、好家伙、家人们谁懂啊\n- 可适度用 🤡😅🤣 这类表情，但不要每条都用\n- 保持口语感，不要装文艺、不要写得像新闻评论\n- 每条评论控制在 30 字以内，简短精悍\n- 每条评论用代码块包裹' },
+    { id: 'default', name: 'Reply ideas', prompt: '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.' },
+    { id: 'short', name: 'Short and friendly', prompt: '[post]\n\nWrite 10 short, natural replies to this post that sound like a real person, in the language of the post. Put each reply in its own code block.' },
+    { id: 'sharp', name: 'Clear opinion', prompt: '[post]\n\nWrite 10 replies to this post that take a clear position and add information, without attacking anyone. Put each reply in its own code block.' },
   ],
   grokArticlePromptTemplates: [
-    { id: 'article-default', name: '文章评论', prompt: '以下是一篇 X 长文 / Article：\n\n[推文内容]\n\n为这篇长文生成10条评论。要求：每条评论引用文章中具体的观点或论据进行回应（赞同/质疑/补充），避免笼统的"很有启发"这类空话；语气自然像真人；每条评论用代码块包裹。' },
-    { id: 'article-deep', name: '深度回应', prompt: '以下是一篇长文：\n\n[推文内容]\n\n挑选这篇长文中最值得讨论的3-5个核心论点，针对每个论点给出1-2条有信息密度的评论（提出延伸思考、反例、或个人经验），每条评论用代码块包裹。' },
+    { id: 'article-default', name: 'Reply to an article', prompt: 'Here is a long post from X:\n\n[post]\n\nWrite 10 replies. Each one answers a specific point or argument in the text (agree, question or add to it), avoids empty praise and sounds natural. Put each reply in its own code block.' },
+    { id: 'article-deep', name: 'Deeper discussion', prompt: 'Here is a long post:\n\n[post]\n\nPick the 3 to 5 points most worth discussing and write 1 or 2 informative replies to each (a further thought, a counterexample or a question). Put each reply in its own code block.' },
   ],
   grokSelectedPromptId: 'default',
   grokSelectedArticlePromptId: 'article-default',
@@ -87,6 +87,7 @@ const starChartToggle = document.getElementById('feat-starchart');
 const inboxSyncToggle = document.getElementById('feat-inbox-sync');
 const leaderboardCountInput = document.getElementById('lb-count');
 const colListEl = document.getElementById('lb-col-list');
+const grokReplyToggle = document.getElementById('feat-grok-reply');
 const grokTemplateSelect = document.getElementById('grok-template-select');
 const grokTemplateNameInput = document.getElementById('grok-template-name');
 const grokPromptInput = document.getElementById('grok-prompt');
@@ -130,7 +131,7 @@ function normalize(raw) {
 function normalizeGrokTemplates(raw, legacyPrompt) {
   const source = Array.isArray(raw) && raw.length
     ? raw
-    : [{ id: 'default', name: '默认评论', prompt: legacyPrompt || DEFAULT_FEATURES.grokCommentPrompt }];
+    : [{ id: 'default', name: 'Reply ideas', prompt: legacyPrompt || DEFAULT_FEATURES.grokCommentPrompt }];
   const seen = new Set();
   const out = [];
   for (const item of source) {
@@ -141,7 +142,7 @@ function normalizeGrokTemplates(raw, legacyPrompt) {
     seen.add(id);
     out.push({
       id,
-      name: String(item?.name || `模板 ${out.length + 1}`).trim() || `模板 ${out.length + 1}`,
+      name: String(item?.name || `Template ${out.length + 1}`).trim() || `Template ${out.length + 1}`,
       prompt,
     });
   }
@@ -191,6 +192,8 @@ chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   if (!grokArticleTemplatesState.some((tpl) => tpl.id === grokSelectedArticleTemplateId)) {
     grokSelectedArticleTemplateId = grokArticleTemplatesState[0]?.id || 'article-default';
   }
+  grokReplyToggle.checked = items.featureGrokReply === true;
+  showGrokSettings();
   if (grokTempChatToggle) grokTempChatToggle.checked = items.grokTemporaryChat !== false;
   renderGrokTemplateEditor();
   renderGrokArticleTemplateEditor();
@@ -348,6 +351,16 @@ inboxSyncToggle.addEventListener('change', () => {
   });
 });
 
+function showGrokSettings() {
+  document.querySelectorAll('.grok-template').forEach((row) => { row.hidden = !grokReplyToggle.checked; });
+}
+grokReplyToggle.addEventListener('change', () => {
+  showGrokSettings();
+  chrome.storage.sync.set({ featureGrokReply: grokReplyToggle.checked }, () => {
+    flash(tr(grokReplyToggle.checked ? 'flashGrokReplyOn' : 'flashGrokReplyOff'));
+  });
+});
+
 grokTempChatToggle?.addEventListener('change', () => {
   chrome.storage.sync.set({ grokTemporaryChat: grokTempChatToggle.checked }, () => {
     flash(tr(grokTempChatToggle.checked ? 'flashGrokTempChatOn' : 'flashGrokTempChatOff'));
@@ -358,7 +371,7 @@ grokPromptSaveBtn?.addEventListener('click', () => {
   const active = grokTemplatesState.find((tpl) => tpl.id === grokSelectedTemplateId);
   const prompt = (grokPromptInput.value || '').trim() || DEFAULT_FEATURES.grokCommentPrompt;
   if (active) {
-    active.name = (grokTemplateNameInput.value || '').trim() || active.name || '模板';
+    active.name = (grokTemplateNameInput.value || '').trim() || active.name || 'Template';
     active.prompt = prompt;
   }
   grokPromptInput.value = prompt;
@@ -383,7 +396,7 @@ grokPromptAddBtn?.addEventListener('click', () => {
   const id = `custom-${Date.now()}`;
   grokTemplatesState.push({
     id,
-    name: `模板 ${grokTemplatesState.length + 1}`,
+    name: `Template ${grokTemplatesState.length + 1}`,
     prompt: DEFAULT_FEATURES.grokCommentPrompt,
   });
   grokSelectedTemplateId = id;
@@ -405,7 +418,7 @@ grokArticlePromptSaveBtn?.addEventListener('click', () => {
   const prompt = (grokArticlePromptInput.value || '').trim()
               || DEFAULT_FEATURES.grokArticlePromptTemplates[0].prompt;
   if (active) {
-    active.name = (grokArticleTemplateNameInput.value || '').trim() || active.name || '文章模板';
+    active.name = (grokArticleTemplateNameInput.value || '').trim() || active.name || 'Article template';
     active.prompt = prompt;
   }
   grokArticlePromptInput.value = prompt;
@@ -430,7 +443,7 @@ grokArticlePromptAddBtn?.addEventListener('click', () => {
   const id = `article-custom-${Date.now()}`;
   grokArticleTemplatesState.push({
     id,
-    name: `文章模板 ${grokArticleTemplatesState.length + 1}`,
+    name: `Article template ${grokArticleTemplatesState.length + 1}`,
     prompt: DEFAULT_FEATURES.grokArticlePromptTemplates[0].prompt,
   });
   grokSelectedArticleTemplateId = id;

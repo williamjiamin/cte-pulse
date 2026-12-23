@@ -8,13 +8,27 @@
   "popupSubtitle": {
     "message": "热度评分 + 一键发往 Creator Trend Engine"
   },
-  "popupAccountLabel": { "message": "账号" },
-  "popupPlanLabel": { "message": "套餐" },
-  "popupManage": { "message": "管理" },
-  "popupUpgrade": { "message": "升级" },
-  "popupBilling": { "message": "账单" },
-  "popupSignIn": { "message": "登录 Creator Trend Engine →" },
-  "popupSignInHint": { "message": "登录后可通过此扩展将草稿发布到 X 并同步你的套餐。" },
+  "popupAccountLabel": {
+    "message": "账号"
+  },
+  "popupPlanLabel": {
+    "message": "套餐"
+  },
+  "popupManage": {
+    "message": "管理"
+  },
+  "popupUpgrade": {
+    "message": "升级"
+  },
+  "popupBilling": {
+    "message": "账单"
+  },
+  "popupSignIn": {
+    "message": "登录 Creator Trend Engine →"
+  },
+  "popupSignInHint": {
+    "message": "登录后可通过此扩展将草稿发布到 X 并同步你的套餐。"
+  },
   "tierNormal": {
     "message": "正常"
   },
@@ -288,7 +302,7 @@
     "message": "Grok 评论提示词"
   },
   "popupGrokPromptHint": {
-    "message": "用 [推文内容] 表示原推文插入位置。点击回复框里的 AI 生成后选择模板，生成完成后再从 Options 中选择一条填入。"
+    "message": "用 [post] 表示原推文插入位置。点击回复框里的 Reply ideas，选择提示词，再选一条填入。"
   },
   "popupGrokTempChatLabel": {
     "message": "使用临时对话（不污染 Grok 历史记录）"
@@ -304,5 +318,26 @@
   },
   "flashGrokPromptReset": {
     "message": "Grok 提示词已重置 ✓"
+  },
+  "featureGrokReplyTitle": {
+    "message": "✦ Grok 回复建议"
+  },
+  "featureGrokReplyDesc": {
+    "message": "在 X 的回复框里加入 \"Reply ideas\" 按钮。点击后，才会在你的 X 会话中把该推文发给 X 自带的 Grok。"
+  },
+  "flashGrokReplyOn": {
+    "message": "已开启回复建议 ✓"
+  },
+  "flashGrokReplyOff": {
+    "message": "已关闭回复建议"
+  },
+  "grokPostTemplate": {
+    "message": "推文提示词（少于 600 字）"
+  },
+  "grokArticleTemplate": {
+    "message": "长文提示词"
+  },
+  "grokArticleHint": {
+    "message": "回复长文时自动使用。[post] 表示原文。"
   }
 }

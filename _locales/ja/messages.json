@@ -8,13 +8,27 @@
   "popupSubtitle": {
     "message": "トレンドスコア + Creator Trend Engine へワンクリック投稿"
   },
-  "popupAccountLabel": { "message": "アカウント" },
-  "popupPlanLabel": { "message": "プラン" },
-  "popupManage": { "message": "管理" },
-  "popupUpgrade": { "message": "アップグレード" },
-  "popupBilling": { "message": "請求情報" },
-  "popupSignIn": { "message": "Creator Trend Engine にサインイン →" },
-  "popupSignInHint": { "message": "サインインするとこの拡張から X に投稿でき、プランも同期されます。" },
+  "popupAccountLabel": {
+    "message": "アカウント"
+  },
+  "popupPlanLabel": {
+    "message": "プラン"
+  },
+  "popupManage": {
+    "message": "管理"
+  },
+  "popupUpgrade": {
+    "message": "アップグレード"
+  },
+  "popupBilling": {
+    "message": "請求情報"
+  },
+  "popupSignIn": {
+    "message": "Creator Trend Engine にサインイン →"
+  },
+  "popupSignInHint": {
+    "message": "サインインするとこの拡張から X に投稿でき、プランも同期されます。"
+  },
   "tierNormal": {
     "message": "通常"
   },
@@ -288,7 +302,7 @@
     "message": "Grok コメントプロンプト"
   },
   "popupGrokPromptHint": {
-    "message": "[推文内容] を元ツイートの挿入位置として使います。返信欄の AI 生成をクリックしてテンプレートを選び、生成後に Options から1件を選んで入力します。"
+    "message": "[post] を元の投稿の挿入位置として使います。返信欄の Reply ideas をクリックし、プロンプトを選び、案を1件選んで入力します。"
   },
   "popupGrokTempChatLabel": {
     "message": "一時チャットを使う（Grok 履歴を汚さない）"
@@ -304,5 +318,26 @@
   },
   "flashGrokPromptReset": {
     "message": "Grok プロンプトをリセットしました ✓"
+  },
+  "featureGrokReplyTitle": {
+    "message": "✦ Grok の返信案"
+  },
+  "featureGrokReplyDesc": {
+    "message": "X の返信欄に「Reply ideas」ボタンを追加します。クリックしたときだけ、その投稿を X の Grok に送ります。"
+  },
+  "flashGrokReplyOn": {
+    "message": "返信案を有効にしました ✓"
+  },
+  "flashGrokReplyOff": {
+    "message": "返信案を無効にしました"
+  },
+  "grokPostTemplate": {
+    "message": "投稿用プロンプト（600 文字未満）"
+  },
+  "grokArticleTemplate": {
+    "message": "長文用プロンプト"
+  },
+  "grokArticleHint": {
+    "message": "長文に返信するときに自動で使います。[post] は本文を表します。"
   }
 }

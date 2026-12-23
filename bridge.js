@@ -73,16 +73,16 @@ const DEFAULT_FEATURES = {
   featureStarChart: true,
   leaderboardCount: 10,
   leaderboardColumns: DEFAULT_COLUMNS,
-  grokCommentPrompt: '[推文内容]\n\n为我生成针对该推文的10条评论,每条评论用代码块包裹',
+  featureGrokReply: false,
+  grokCommentPrompt: '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.',
   grokPromptTemplates: [
-    { id: 'default', name: '默认评论', prompt: '[推文内容]\n\n为我生成针对该推文的10条评论,每条评论用代码块包裹' },
-    { id: 'short-cn', name: '中文短评', prompt: '[推文内容]\n\n为该推文生成10条自然、简短、像真人回复的中文评论,每条评论用代码块包裹' },
-    { id: 'sharp', name: '犀利观点', prompt: '[推文内容]\n\n为该推文生成10条有观点、有信息密度、但不人身攻击的评论,每条评论用代码块包裹' },
-    { id: 'tieba-laoge', name: '贴吧老哥', prompt: '[推文内容]\n\n用百度贴吧老哥的语气为该推文生成10条评论。要求：\n- 整体阴阳怪气，但不带脏字、不人身攻击\n- 自然融入老哥常用语：急了/急了急了、蚌埠住了、典/孝/乐、典中典、绷不住了、就这？、好家伙、家人们谁懂啊\n- 可适度用 🤡😅🤣 这类表情，但不要每条都用\n- 保持口语感，不要装文艺、不要写得像新闻评论\n- 每条评论控制在 30 字以内，简短精悍\n- 每条评论用代码块包裹' },
+    { id: 'default', name: 'Reply ideas', prompt: '[post]\n\nWrite 10 replies to this post. Put each reply in its own code block.' },
+    { id: 'short', name: 'Short and friendly', prompt: '[post]\n\nWrite 10 short, natural replies to this post that sound like a real person, in the language of the post. Put each reply in its own code block.' },
+    { id: 'sharp', name: 'Clear opinion', prompt: '[post]\n\nWrite 10 replies to this post that take a clear position and add information, without attacking anyone. Put each reply in its own code block.' },
   ],
   grokArticlePromptTemplates: [
-    { id: 'article-default', name: '文章评论', prompt: '以下是一篇 X 长文 / Article：\n\n[推文内容]\n\n为这篇长文生成10条评论。要求：每条评论引用文章中具体的观点或论据进行回应（赞同/质疑/补充），避免笼统的"很有启发"这类空话；语气自然像真人；每条评论用代码块包裹。' },
-    { id: 'article-deep', name: '深度回应', prompt: '以下是一篇长文：\n\n[推文内容]\n\n挑选这篇长文中最值得讨论的3-5个核心论点，针对每个论点给出1-2条有信息密度的评论（提出延伸思考、反例、或个人经验），每条评论用代码块包裹。' },
+    { id: 'article-default', name: 'Reply to an article', prompt: 'Here is a long post from X:\n\n[post]\n\nWrite 10 replies. Each one answers a specific point or argument in the text (agree, question or add to it), avoids empty praise and sounds natural. Put each reply in its own code block.' },
+    { id: 'article-deep', name: 'Deeper discussion', prompt: 'Here is a long post:\n\n[post]\n\nPick the 3 to 5 points most worth discussing and write 1 or 2 informative replies to each (a further thought, a counterexample or a question). Put each reply in its own code block.' },
   ],
   grokSelectedPromptId: 'default',
   grokSelectedArticlePromptId: 'article-default',
@@ -117,7 +117,7 @@ function normalizeLeaderboardColumns(raw) {
 function normalizeGrokPromptTemplates(raw, legacyPrompt) {
   const source = Array.isArray(raw) && raw.length
     ? raw
-    : [{ id: 'default', name: '默认评论', prompt: legacyPrompt || DEFAULT_FEATURES.grokCommentPrompt }];
+    : [{ id: 'default', name: 'Reply ideas', prompt: legacyPrompt || DEFAULT_FEATURES.grokCommentPrompt }];
   const seen = new Set();
   const out = [];
   for (const item of source) {
@@ -128,7 +128,7 @@ function normalizeGrokPromptTemplates(raw, legacyPrompt) {
     seen.add(id);
     out.push({
       id,
-      name: String(item?.name || `模板 ${out.length + 1}`).trim() || `模板 ${out.length + 1}`,
+      name: String(item?.name || `Template ${out.length + 1}`).trim() || `Template ${out.length + 1}`,
       prompt,
     });
   }
@@ -289,6 +289,7 @@ window.addEventListener('message', (event) => {
   if (type === 'XVM_GROK_SETTINGS_REQUEST') {
     safeChromeCall(() => {
       chrome.storage.sync.get({
+        featureGrokReply: DEFAULT_FEATURES.featureGrokReply,
         grokCommentPrompt: DEFAULT_FEATURES.grokCommentPrompt,
         grokPromptTemplates: DEFAULT_FEATURES.grokPromptTemplates,
         grokArticlePromptTemplates: DEFAULT_FEATURES.grokArticlePromptTemplates,
@@ -301,6 +302,7 @@ window.addEventListener('message', (event) => {
           const articlePromptTemplates = normalizeGrokPromptTemplates(syncItems.grokArticlePromptTemplates) ;
           window.postMessage({
             type: 'XVM_GROK_SETTINGS_LOAD',
+            enabled: syncItems.featureGrokReply === true,
             promptTemplate: promptTemplates[0]?.prompt || DEFAULT_FEATURES.grokCommentPrompt,
             promptTemplates,
             articlePromptTemplates: articlePromptTemplates.length ? articlePromptTemplates : DEFAULT_FEATURES.grokArticlePromptTemplates,
@@ -320,11 +322,12 @@ window.addEventListener('message', (event) => {
   // when self-generated tx-ids fail signature validation (e.g. after X
   // redeploys their bundle and our algorithm port is briefly out of date).
   if (type === 'XVM_GROK_CAPTURE_SET' && typeof event.data.txId === 'string' && event.data.txId.length > 16) {
-    safeChromeCall(() => {
+    safeChromeCall(() => chrome.storage.sync.get({ featureGrokReply: false }, (items) => {
+      if (items.featureGrokReply !== true) return; // Keep nothing for a helper that is off.
       chrome.storage.local.set({
         xvmGrokCapturedTxId: { txId: event.data.txId, capturedAt: Date.now() },
       });
-    });
+    }));
     return;
   }
 
@@ -348,15 +351,17 @@ safeChromeCall(() => {
 safeChromeCall(() => {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'sync') return;
-    const grokTouched = changes.grokCommentPrompt || changes.grokPromptTemplates || changes.grokArticlePromptTemplates || changes.grokSelectedPromptId || changes.grokSelectedArticlePromptId || changes.grokTemporaryChat;
+    const grokTouched = changes.featureGrokReply || changes.grokCommentPrompt || changes.grokPromptTemplates || changes.grokArticlePromptTemplates || changes.grokSelectedPromptId || changes.grokSelectedArticlePromptId || changes.grokTemporaryChat;
     if (!changes.trending && !changes.viral && !changes.featureVelocityLeaderboard && !changes.featureCopyAsMarkdown && !changes.featureStarChart && !changes.leaderboardCount && !changes.leaderboardColumns && !grokTouched) return;
 
     safeChromeCall(() => {
       chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
         pushSettings(items);
       });
+      if (changes.featureGrokReply && changes.featureGrokReply.newValue !== true) chrome.storage.local.remove('xvmGrokCapturedTxId');
       if (grokTouched) {
         chrome.storage.sync.get({
+          featureGrokReply: DEFAULT_FEATURES.featureGrokReply,
           grokCommentPrompt: DEFAULT_FEATURES.grokCommentPrompt,
           grokPromptTemplates: DEFAULT_FEATURES.grokPromptTemplates,
           grokArticlePromptTemplates: DEFAULT_FEATURES.grokArticlePromptTemplates,
@@ -368,6 +373,7 @@ safeChromeCall(() => {
           const articlePromptTemplates = normalizeGrokPromptTemplates(items.grokArticlePromptTemplates);
           window.postMessage({
             type: 'XVM_GROK_SETTINGS_LOAD',
+            enabled: items.featureGrokReply === true,
             promptTemplate: promptTemplates[0]?.prompt || DEFAULT_FEATURES.grokCommentPrompt,
             promptTemplates,
             articlePromptTemplates: articlePromptTemplates.length ? articlePromptTemplates : DEFAULT_FEATURES.grokArticlePromptTemplates,

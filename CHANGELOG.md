@@ -1,5 +1,12 @@
 # Changelog: CTE Pulse
 
+## 1.5.1 (2026-12-23)
+
+- The Grok reply helper is off until you turn it on in the popup. While it is off it adds no button,
+  prepares no request and keeps no request signature.
+- Its prompts and messages are in English. Prompts you saved with the old placeholder still work;
+  the new one is `[post]`.
+
 ## 1.5.0 (2026-12-22)
 
 - Fix: Draft and Inbox sync now reach Creator Trend Engine. They were sent from the x.com page, which
