@@ -8,7 +8,7 @@ import path from "node:path";
 const [ext, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const profile = mkdtempSync(path.join(tmpdir(), "cte-"));
 const ctx = await chromium.launchPersistentContext(profile, { executablePath: process.env.CHROMIUM, headless: false, locale: "en-US",
-  ignoreDefaultArgs: ["--disable-extensions"], args: ["--headless=new", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
+  ignoreDefaultArgs: ["--disable-extensions"], args: ["--mute-audio", "--headless=new", `--disable-extensions-except=${ext}`, `--load-extension=${ext}`] });
 let failed = false;
 const check = (ok, name, detail = "") => { console.log(ok ? "PASS" : "FAIL", name, detail); failed ||= !ok; };
 const PAGE = `<!doctype html><title>X</title><main data-testid="primaryColumn"><article data-testid="tweet"><a href="/someone/status/1234567890123456789"><time datetime="2026-12-22T10:00:00.000Z">1h</time></a><div data-testid="tweetText">We planted twelve apple trees today.</div></article>
