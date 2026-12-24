@@ -172,6 +172,7 @@ function fill(v) {
 chrome.storage.sync.get(STORAGE_DEFAULTS, (items) => {
   fill(normalize(items));
   leaderboardToggle.checked = !!items.featureVelocityLeaderboard;
+  showLeaderboardSettings();
   copyMdToggle.checked = items.featureCopyAsMarkdown !== false;
   starChartToggle.checked = items.featureStarChart !== false;
   inboxSyncToggle.checked = !!items.featureInboxSync;
@@ -327,7 +328,14 @@ function persistColumns() {
   chrome.storage.sync.set({ leaderboardColumns: columnsState }, () => flash(tr('flashColumnsSaved')));
 }
 
+function showLeaderboardSettings() {
+  document.querySelectorAll('.leaderboard-settings').forEach((el) => {
+    el.hidden = !leaderboardToggle.checked;
+  });
+}
+
 leaderboardToggle.addEventListener('change', () => {
+  showLeaderboardSettings();
   chrome.storage.sync.set({ featureVelocityLeaderboard: leaderboardToggle.checked }, () => {
     flash(tr(leaderboardToggle.checked ? 'flashLeaderboardOn' : 'flashLeaderboardOff'));
   });
@@ -478,6 +486,7 @@ form.addEventListener('submit', (e) => {
 
 resetBtn.addEventListener('click', () => {
   fill(DEFAULT_THRESHOLDS);
+  showLeaderboardSettings();
   chrome.storage.sync.set(DEFAULT_THRESHOLDS, () => flash(tr('flashReset')));
 });
 
