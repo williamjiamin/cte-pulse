@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>X Viral Monitor</title>
+  <title>CTE Pulse</title>
   <style>
     :root {
       --bg: #f4efe5;
@@ -17,12 +17,13 @@
     * { box-sizing: border-box; margin: 0; }
     body {
       width: 320px;
+      max-width: 100%;
       font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
       font-size: 13px;
       color: var(--text);
       background: var(--bg);
     }
-    .popup { padding: 16px; }
+    .popup { padding: 16px; min-width: 0; max-width: 100%; }
 
     h1 { font-size: 16px; margin-bottom: 4px; }
     .subtitle { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
@@ -36,16 +37,21 @@
       font-size: 12px;
       line-height: 1.6;
       color: var(--muted);
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
     .info-box .tier {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       margin: 4px 0;
+      min-width: 0;
     }
     .tier .icon { font-size: 14px; }
     .tier .label { font-weight: 600; color: var(--text); min-width: 50px; }
-    .tier .range { color: var(--muted); }
+    .tier .range { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
 
     .divider {
       height: 1px;
@@ -95,13 +101,13 @@
       outline: none;
       border-color: var(--accent);
     }
-    .row { display: flex; gap: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
     .row .field {
       flex: 1 1 0;
       min-width: 0;
     }
 
-    .actions { display: flex; gap: 8px; margin-top: 6px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; min-width: 0; }
     .actions.compact button {
       padding: 7px 0;
       font-size: 12px;
@@ -166,7 +172,8 @@
     }
     .feature-row .ft-body { flex: 1; min-width: 0; }
     .feature-row label { cursor: pointer; display: block; }
-    .feature-row[hidden] { display: none; }
+    .feature-row[hidden],
+    .leaderboard-settings[hidden] { display: none; }
     .feature-row.grok-template {
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.78);
@@ -345,10 +352,10 @@
     <div id="cte-crm" class="info-box" style="display:none;">
       <div class="tier"><span class="icon">📝</span><span class="label" data-i18n="popupCrmNotes">CRM notes</span></div>
       <div id="cte-crm-list" style="display:flex; flex-direction:column; gap:4px; margin-top:4px;"></div>
-      <div style="display:flex; gap:4px; margin-top:6px;">
-        <input id="cte-crm-handle" type="text" placeholder="@handle" style="flex:1; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
-        <input id="cte-crm-note" type="text" placeholder="Note…" style="flex:2; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
-        <button type="button" id="cte-crm-save" style="flex:none; padding:5px 10px; font-size:11px; border-radius:6px; border:0; background:var(--accent); color:#fff; cursor:pointer;">Save</button>
+      <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; min-width:0;">
+        <input id="cte-crm-handle" type="text" placeholder="@handle" style="flex:1 1 70px; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
+        <input id="cte-crm-note" type="text" placeholder="Note…" style="flex:2 1 100px; min-width:0; padding:5px 8px; border:1px solid var(--line); border-radius:6px; font:inherit; font-size:11px; background:var(--card);">
+        <button type="button" id="cte-crm-save" data-i18n="btnSave" style="flex:none; padding:5px 10px; font-size:11px; border-radius:6px; border:0; background:var(--accent); color:#fff; cursor:pointer;">Save</button>
       </div>
     </div>
 
@@ -480,14 +487,16 @@
           <div class="ft-title" data-i18n="featureLeaderboardTitle">📊 Velocity leaderboard</div>
           <div class="ft-desc" data-i18n="featureLeaderboardDesc">Draggable floating panel showing the fastest-growing tweets visible on the current page. Click a row to scroll to the tweet.</div>
         </label>
-        <div class="ft-lb-count">
-          <label for="lb-count" data-i18n="featureLeaderboardShowTop">Show top</label>
-          <input id="lb-count" type="number" min="1" max="50" step="1">
-          <span data-i18n="featureLeaderboardTweets">tweets</span>
-        </div>
-        <div class="ft-lb-cols">
-          <div class="ft-lb-cols-hint" data-i18n="featureLeaderboardColsHint">Drag to reorder · check to show</div>
-          <ul id="lb-col-list" class="col-list"></ul>
+        <div class="leaderboard-settings" hidden>
+          <div class="ft-lb-count">
+            <label for="lb-count" data-i18n="featureLeaderboardShowTop">Show top</label>
+            <input id="lb-count" type="number" min="1" max="50" step="1">
+            <span data-i18n="featureLeaderboardTweets">tweets</span>
+          </div>
+          <div class="ft-lb-cols">
+            <div class="ft-lb-cols-hint" data-i18n="featureLeaderboardColsHint">Drag to reorder · check to show</div>
+            <ul id="lb-col-list" class="col-list"></ul>
+          </div>
         </div>
       </div>
     </div>
