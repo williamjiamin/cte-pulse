@@ -8,7 +8,6 @@
 
   const CTE_BASE = "https://creatortrendengine.com";
   const COMPOSE_PATH = "/compose";
-  const PROCESSED_ATTR = "data-cte-linkedin-processed";
 
   function truncate(s, max) {
     if (!s) return "";
@@ -80,35 +79,52 @@
     return a;
   }
 
+  // LinkedIn fills a post in stages and reuses the element for another post, so
+  // the button follows the post: added once the text is there, corrected when it changes.
   function attachToPost(article) {
-    if (article.hasAttribute(PROCESSED_ATTR)) return;
-    article.setAttribute(PROCESSED_ATTR, "1");
-
     const actionBar = article.querySelector(".feed-shared-social-action-bar");
-    if (!actionBar) return;
-
-    const href = buildComposeUrl(article);
-    if (!href) return;
-
-    const btn = makeButton(href);
-    actionBar.appendChild(btn);
+    const existing = article.querySelector(".cte-linkedin-compose-btn");
+    const href = actionBar && buildComposeUrl(article);
+    if (!href) {
+      existing?.remove();
+      return;
+    }
+    if (existing && actionBar.contains(existing)) {
+      if (existing.getAttribute("href") !== href) existing.href = href;
+      return;
+    }
+    existing?.remove();
+    actionBar.appendChild(makeButton(href));
   }
 
-  function scanPosts() {
-    const articles = document.querySelectorAll(".feed-shared-update-v2");
-    articles.forEach(attachToPost);
+  const POST = ".feed-shared-update-v2";
+  const pending = new Set();
+  let queued = false;
+
+  function flush() {
+    queued = false;
+    const posts = [...pending];
+    pending.clear();
+    for (const post of posts) if (post.isConnected) attachToPost(post);
   }
 
-  let ticking = false;
-  const observer = new MutationObserver(() => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      scanPosts();
-      ticking = false;
-    });
+  // Only posts that changed are looked at again.
+  const observer = new MutationObserver((records) => {
+    for (const { target, addedNodes } of records) {
+      const post = (target.nodeType === 1 ? target : target.parentElement)?.closest(POST);
+      if (post) pending.add(post);
+      for (const node of addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches(POST)) pending.add(node);
+        node.querySelectorAll(POST).forEach((el) => pending.add(el));
+      }
+    }
+    if (pending.size && !queued) {
+      queued = true;
+      requestAnimationFrame(flush);
+    }
   });
 
-  observer.observe(document.body, { childList: true, subtree: true });
-  scanPosts();
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.querySelectorAll(POST).forEach(attachToPost);
 })();

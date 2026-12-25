@@ -1,4 +1,4 @@
-// Bluesky "Compose in CTE" pill.
+// Bluesky "New post in CTE" pill.
 //
 // Injects a small floating button on bsky.app that opens the Creator Trend
 // Engine composer in a new tab. Purely a convenience launcher — no data is
@@ -23,7 +23,8 @@
       const btn = document.createElement('button');
       btn.id = PILL_ID;
       btn.type = 'button';
-      btn.textContent = '✍️ Compose in CTE';
+      btn.textContent = '✍️ New post in CTE';
+      btn.title = 'Opens an empty composer in Creator Trend Engine';
       btn.setAttribute(
         'style',
         [
