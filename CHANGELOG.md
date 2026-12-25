@@ -1,5 +1,10 @@
 # Changelog: CTE Pulse
 
+## 1.5.3 (2026-12-24)
+
+- X: after "Show more", the CTE button takes the whole post. Before, it kept the shortened text.
+- X: a draft longer than 500 characters says "Saved first 500", so you know the rest was cut.
+
 ## 1.5.2 (2026-12-24)
 
 - LinkedIn: posts that load in stages now get their button too. When LinkedIn reuses a place in the
