@@ -94,7 +94,7 @@
         setTimeout(() => { label.textContent = "Draft"; }, 2000);
       };
       const post = findTweetText(article);
-      if (!post) return;
+      if (!post) return show("No text");
       const handle = findHandle(article);
       const title = truncate(`${handle ? handle + ": " : ""}${post}`, 120);
       let reply = null;

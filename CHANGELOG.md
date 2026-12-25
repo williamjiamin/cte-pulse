@@ -1,5 +1,12 @@
 # Changelog: CTE Pulse
 
+## 1.5.2 (2026-12-24)
+
+- LinkedIn: posts that load in stages now get their button too. When LinkedIn reuses a place in the
+  feed for another post, the button follows the new post.
+- Bluesky: the button says what it does. It opens an empty composer.
+- X: Draft on a post without words says "No text" instead of doing nothing.
+
 ## 1.5.1 (2026-12-23)
 
 - The Grok reply helper is off until you turn it on in the popup. While it is off it adds no button,
