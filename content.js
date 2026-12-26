@@ -271,6 +271,18 @@ function scanForTweets(obj) {
   if (found) { renderBadges(); }
 }
 
+// Site JSON stores &, < and > as &amp; &lt; &gt; in full_text / note text.
+// Decode once here so Copy as Markdown and the leaderboard see the real
+// characters. A single left-to-right pass leaves a typed '&lt;' as '&lt;'
+// when the payload was '&amp;lt;'.
+function decodeHtmlEntities(text) {
+  return String(text || '').replace(/&(?:amp|lt|gt);/g, (entity) => ({
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+  }[entity]));
+}
+
 function extractTweetData(result) {
   const tweet = result.tweet || result;
   const legacy = tweet.legacy;
@@ -328,7 +340,7 @@ function extractTweetData(result) {
     replies: legacy.reply_count || 0,
     bookmarks: legacy.bookmark_count || 0,
     createdAt: legacy.created_at,
-    text: noteText || legacy.full_text || '',
+    text: decodeHtmlEntities(noteText || legacy.full_text || ''),
     urlMap,
     articleMd,
     articleTitle,
