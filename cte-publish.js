@@ -53,8 +53,11 @@
     if (amp !== -1) raw = raw.slice(0, amp);
     let payload;
     try {
-      const decoded = atob(decodeURIComponent(raw));
-      payload = JSON.parse(decoded);
+      // The web app sends UTF-8 text as base64; atob() alone gives one
+      // character per byte and garbles everything outside ASCII.
+      const bin = atob(decodeURIComponent(raw));
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      payload = JSON.parse(new TextDecoder("utf-8").decode(bytes));
     } catch {
       return;
     }
