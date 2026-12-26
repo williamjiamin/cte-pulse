@@ -12,7 +12,10 @@
   function truncate(s, max) {
     if (!s) return "";
     if (s.length <= max) return s;
-    return s.slice(0, max - 1) + "…";
+    let end = max - 1;
+    const last = s.charCodeAt(end - 1);
+    if (last >= 0xd800 && last <= 0xdbff) end -= 1;
+    return s.slice(0, end) + "…";
   }
 
   function findPostText(article) {
