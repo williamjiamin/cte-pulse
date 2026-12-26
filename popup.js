@@ -60,6 +60,11 @@ function tr(key, substitutions) {
   return t(key, substitutions) || key;
 }
 
+// Links come from fetched data: only web addresses become clickable.
+function isWebUrl(raw) {
+  return /^https?:\/\//i.test(String(raw || ''));
+}
+
 function normalizeColumns(raw) {
   if (!Array.isArray(raw)) return DEFAULT_COLUMNS.map((c) => ({ ...c }));
   const seen = new Set();
@@ -580,7 +585,7 @@ resetBtn.addEventListener('click', () => {
         icon.style.cssText = 'flex-shrink:0;';
         const body = document.createElement('span');
         const label = evt.actorName || evt.actor || 'someone';
-        if (evt.url) {
+        if (isWebUrl(evt.url)) {
           const a = document.createElement('a');
           a.href = evt.url;
           a.target = '_blank';
@@ -645,7 +650,7 @@ resetBtn.addEventListener('click', () => {
       if (cards.length === 0) return;
       for (const card of cards) {
         const li = document.createElement('li');
-        if (card.url) {
+        if (isWebUrl(card.url)) {
           const a = document.createElement('a');
           a.href = card.url;
           a.target = '_blank';
